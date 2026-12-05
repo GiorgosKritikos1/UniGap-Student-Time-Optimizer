@@ -12,7 +12,7 @@ export function Brand({ small = false }) {
       </div>
       <div>
         <div className={`${small ? 'text-lg' : 'text-[21px]'} leading-none font-black tracking-[-0.08em] text-[#102921] dark:text-white`}>unigap<span className="text-[#10a379]">.</span></div>
-        {!small && <p className="mt-1 text-[9px] font-extrabold uppercase tracking-[0.2em] text-[#7f968b] dark:text-slate-400">MAKE YOUR TIME COUNT</p>}
+        {!small && <p className="mt-1 text-[9px] font-extrabold uppercase tracking-[0.2em] text-[#7f968b] dark:text-slate-400">ΔΩΣΕ ΑΞΙΑ ΣΤΟΝ ΧΡΟΝΟ ΣΟΥ</p>}
       </div>
     </div>
   );
@@ -21,14 +21,14 @@ export function Brand({ small = false }) {
 export function ThemeButton({ dark, onToggle }) {
   return (
     <button type="button" onClick={onToggle} aria-label={dark ? 'Ενεργοποίηση φωτεινού θέματος' : 'Ενεργοποίηση σκοτεινού θέματος'}
-      title={dark ? 'Light mode' : 'Dark mode'}
+      title={dark ? 'Φωτεινό θέμα' : 'Σκοτεινό θέμα'}
       className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-[#e5ede8] bg-white text-[#2b473d] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#f1f7f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 dark:border-[#293c35] dark:bg-[#182c25] dark:text-[#e3f4e8] dark:hover:bg-[#254238]">
       {dark ? <Sun size={19} strokeWidth={2.1} /> : <Moon size={19} strokeWidth={2.1} />}
     </button>
   );
 }
 
-export function AppHeader({ title, subtitle, dark, onToggle, back, onBack }) {
+export function AppHeader({ title, subtitle, dark, onToggle, back, onBack, assistant }) {
   return (
     <header className="sticky top-0 z-30 border-b border-[#edf0eb]/80 bg-[#f9fbf8]/95 px-5 pb-3 pt-4 backdrop-blur-xl dark:border-[#273a32] dark:bg-[#101e19]/95">
       <div className="flex items-center justify-between gap-3">
@@ -42,8 +42,8 @@ export function AppHeader({ title, subtitle, dark, onToggle, back, onBack }) {
           ) : <Brand small />}
         </div>
         <div className="flex items-center gap-2">
-          <span className="rounded-full border border-[#d5eee0] bg-[#e8f8ed] px-2.5 py-1 text-[10px] font-extrabold tracking-wide text-[#137653] dark:border-[#295840] dark:bg-[#1f4432] dark:text-[#9bdfb7]">DEMO</span>
-          <ThemeButton dark={dark} onToggle={onToggle} />
+          <span className="rounded-full border border-[#d5eee0] bg-[#e8f8ed] px-2.5 py-1 text-[10px] font-extrabold tracking-wide text-[#137653] dark:border-[#295840] dark:bg-[#1f4432] dark:text-[#9bdfb7]">Δοκιμή</span>
+          {assistant}<ThemeButton dark={dark} onToggle={onToggle} />
         </div>
       </div>
     </header>
@@ -59,7 +59,7 @@ const tabs = [
 
 export function BottomNav({ active, onChange }) {
   return (
-    <nav aria-label="Κύρια πλοήγηση" className="absolute inset-x-0 bottom-0 z-40 border-t border-[#e3eae3] bg-white/97 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 shadow-[0_-9px_35px_rgba(10,40,30,.055)] backdrop-blur-xl dark:border-[#293e35] dark:bg-[#13241d]/97">
+    <nav aria-label="Κύρια πλοήγηση" className="bottom-nav shrink-0 z-40 border-t border-[#e3eae3] bg-white/97 px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-2 shadow-[0_-9px_35px_rgba(10,40,30,.055)] backdrop-blur-xl dark:border-[#293e35] dark:bg-[#13241d]/97">
       <div className="grid grid-cols-4 gap-1">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button key={id} type="button" onClick={() => onChange(id)} aria-current={active === id ? 'page' : undefined}
