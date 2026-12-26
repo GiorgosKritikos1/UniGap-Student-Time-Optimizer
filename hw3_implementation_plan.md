@@ -61,7 +61,7 @@
 UniGap/
 ├── README.md                  # Ενημερωμένες οδηγίες V3, ML metrics & Known Issues
 ├── V2_report.md               # Αναφορά HW2 (παραμένει ανέπαφη)
-├── HW3_PLAN.md                # Το παρόν σχέδιο υλοποίησης
+├── hw3_implementation_plan.md # Το παρόν σχέδιο υλοποίησης & ημερολόγιο προόδου
 ├── data/
 │   ├── places.json            # Πραγματικοί χώροι 4 πανεπιστημίων (από OSM Overpass)
 │   ├── plans.json             # Πλάνα ανά πανεπιστήμιο
@@ -89,24 +89,43 @@ UniGap/
 
 ---
 
-## 4. Προτεινόμενη Αλληλουχία Εκτέλεσης Βημάτων
+## 4. Προτεινόμενη Αλληλουχία Εκτέλεσης Βημάτων (Checklist)
 
 Εκτελέστε τα βήματα με αυτήν ακριβώς τη σειρά, κάνοντας **`git commit` μετά από κάθε ολοκληρωμένο στάδιο** (σε νέο branch `hw3-ml` ώστε η V2 στο `main` να μένει ασφαλής):
 
-1. **Προετοιμασία Branch (`git checkout -b hw3-ml`):** Ανέβασμα του `HW3_PLAN.md` και δημιουργία βασικής δομής φακέλων (`data/`, `ml/`, `backend/`).
-2. **Βήμα 1 — Πραγματικοί Χώροι (OSM):** Γράψιμο & εκτέλεση του `ml/fetch_osm_places.py` για τα 4 πανεπιστήμια (**ΟΠΑ, ΠΑΠΕΙ, Νομική ΕΚΠΑ, Πάντειο**) → έλεγχος ότι το `data/places.json` και το `data/plans.json` έχουν καθαρούς, ρεαλιστικούς χώρους. *(`git commit`)*
-3. **Βήμα 2 — Συνθετικά Datasets (Step 1 του HW3):** Υλοποίηση του `ml/generate_data.py` (`seed=42`) → παραγωγή `students.csv`, `interactions.csv` (10.000 γραμμές) και `crowd_observations.csv` (~5.000 γραμμές) → έλεγχος κατανομών και απουσίας NaN/διπλοτύπων. *(`git commit`)*
-4. **Βήμα 3 — Εκπαίδευση & Αξιολόγηση Μοντέλων (Step 2 του HW3):** Υλοποίηση `ml/train.py` & `ml/evaluate.py` (CART, k-NN με επιλογή βέλτιστου $K$, K-Means με Silhouette) → αποθήκευση artifacts στο `ml/artifacts/` και καταγραφή μετρικών. *(`git commit`)*
-5. **Βήμα 4 — FastAPI Backend & Chat Parser:** Υλοποίηση `backend/` (`/health`, `/places`, `/predict-crowd`, `/recommend`, `/persona`, `/chat`) + `pytest` suite για API, ML και NLP parser. *(`git commit`)*
-6. **Βήμα 5 — Σύνδεση Frontend με Backend (Step 3 του HW3):**
-   * Ρύθμιση Vite proxy (`/api`) και API client στο `src/`.
-   * Προσθήκη επιλογέα Πανεπιστημίου, Live ρολογιού + πτυσσόμενης «Προσομοίωσης ώρας» στην Αρχική.
-   * Εμπλουτισμός Προφίλ Φοιτητή + εμφάνιση K-Means Persona.
-   * Σύνδεση καρτέλας Πλάνα με live προβλέψεις k-NN & CART (και ML εξηγήσεις). *(`git commit`)*
-7. **Βήμα 6 — Διαδραστικός Χάρτης Leaflet & Free-Text Chat:**
-   * Αντικατάσταση SVG χάρτη με **Leaflet + OpenStreetMap** (markers, διαδρομή, πραγματικά Google Maps links).
-   * Αναβάθμιση `ChatbotDemo.jsx` σε free-text Chat συνδεδεμένο με `POST /api/chat`. *(`git commit`)*
-8. **Βήμα 7 — Πλήρες Testing, Διορθώσεις & Τελικό `README.md` (Steps 4–5 του HW3):**
-   * Εκτέλεση `pytest`, `vitest`, `npm run build` και χειροκίνητος έλεγχος σε mobile/desktop & light/dark mode.
-   * Ενημέρωση `README.md` (οδηγίες εκτέλεσης backend + frontend, τεκμηρίωση datasets/μοντέλων/μετρικών, *Known Issues & Fixes Attempted*).
-   * Merge στο `main` και τελικό `git push`.
+- [x] **Προετοιμασία Branch (`git checkout -b hw3-ml`):** Ανέβασμα του `hw3_implementation_plan.md` και δημιουργία βασικής δομής φακέλων (`data/`, `ml/`, `backend/`).
+- [x] **Βήμα 1 — Πραγματικοί Χώροι (OSM):** Γράψιμο & εκτέλεση του `ml/fetch_osm_places.py` για τα 4 πανεπιστήμια (**ΟΠΑ, ΠΑΠΕΙ, Νομική ΕΚΠΑ, Πάντειο**) → έλεγχος ότι το `data/places.json` και το `data/plans.json` έχουν καθαρούς, ρεαλιστικούς χώρους. *(`git commit`)*
+- [ ] **Βήμα 2 — Συνθετικά Datasets (Step 1 του HW3):** Υλοποίηση του `ml/generate_data.py` (`seed=42`) → παραγωγή `students.csv`, `interactions.csv` (10.000 γραμμές) και `crowd_observations.csv` (~5.000 γραμμές) → έλεγχος κατανομών και απουσίας NaN/διπλοτύπων. *(`git commit`)*
+- [ ] **Βήμα 3 — Εκπαίδευση & Αξιολόγηση Μοντέλων (Step 2 του HW3):** Υλοποίηση `ml/train.py` & `ml/evaluate.py` (CART, k-NN με επιλογή βέλτιστου $K$, K-Means με Silhouette) → αποθήκευση artifacts στο `ml/artifacts/` και καταγραφή μετρικών. *(`git commit`)*
+- [ ] **Βήμα 4 — FastAPI Backend & Chat Parser:** Υλοποίηση `backend/` (`/health`, `/places`, `/predict-crowd`, `/recommend`, `/persona`, `/chat`) + `pytest` suite για API, ML και NLP parser. *(`git commit`)*
+- [ ] **Βήμα 5 — Σύνδεση Frontend με Backend (Step 3 του HW3):**
+  - [ ] Ρύθμιση Vite proxy (`/api`) και API client στο `src/`.
+  - [ ] Προσθήκη επιλογέα Πανεπιστημίου, Live ρολογιού + πτυσσόμενης «Προσομοίωσης ώρας» στην Αρχική.
+  - [ ] Εμπλουτισμός Προφίλ Φοιτητή + εμφάνιση K-Means Persona.
+  - [ ] Σύνδεση καρτέλας Πλάνα με live προβλέψεις k-NN & CART (και ML εξηγήσεις). *(`git commit`)*
+- [ ] **Βήμα 6 — Διαδραστικός Χάρτης Leaflet & Free-Text Chat:**
+  - [ ] Αντικατάσταση SVG χάρτη με **Leaflet + OpenStreetMap** (markers, διαδρομή, πραγματικά Google Maps links).
+  - [ ] Αναβάθμιση `ChatbotDemo.jsx` σε free-text Chat συνδεδεμένο με `POST /api/chat`. *(`git commit`)*
+- [ ] **Βήμα 7 — Πλήρες Testing, Διορθώσεις & Τελικό `README.md` (Steps 4–5 του HW3):**
+  - [ ] Εκτέλεση `pytest`, `vitest`, `npm run build` και χειροκίνητος έλεγχος σε mobile/desktop & light/dark mode.
+  - [ ] Ενημέρωση `README.md` (οδηγίες εκτέλεσης backend + frontend, τεκμηρίωση datasets/μοντέλων/μετρικών, *Known Issues & Fixes Attempted*).
+  - [ ] Merge στο `main` και τελικό `git push`.
+
+---
+
+## 5. Ημερολόγιο Προόδου & Μετρικών (Progress Log)
+
+| Στάδιο | Κατάσταση | Commits | Παραδοτέα, Μετρικές & Σημειώσεις |
+|---|---|---|---|
+| **0. Προετοιμασία Branch & Δομής** | ✅ Ολοκληρώθηκε | `939beed` – `0fad2b3` | Δημιουργία branch `hw3-ml`, οδηγού υλοποίησης και σκελετού αρχείων σε `data/`, `ml/`, `backend/`. |
+| **1. Πραγματικοί Χώροι & Πλάνα (OSM)** | ✅ Ολοκληρώθηκε | `b36a010`, `a752833` | `ml/fetch_osm_places.py` (Overpass API + αυστηρό `validate()`). Παρήχθησαν **55 χώροι** στο `data/places.json` (13 ΟΠΑ, 14 ΠΑΠΕΙ, 14 Νομική ΕΚΠΑ, 14 Πάντειο) και **71 πλάνα** στο `data/plans.json` (17 ΟΠΑ, 18×3 στις υπόλοιπες σχολές). |
+| **2. Συνθετικά Datasets (HW3 Step 1)** | ⏳ Εκκρεμεί | — | `ml/generate_data.py` (`seed=42`) → `students.csv`, `interactions.csv` (10.000), `crowd_observations.csv` (~5.000). |
+| **3. Εκπαίδευση & Αξιολόγηση ML (HW3 Step 2)** | ⏳ Εκκρεμεί | — | `ml/train.py`, `ml/evaluate.py`, artifacts στο `ml/artifacts/` & καταγραφή μετρικών (CART Accuracy/Gini, k-NN βέλτιστο $K$, K-Means Silhouette). |
+| **4. FastAPI Backend & Chat Parser** | ⏳ Εκκρεμεί | — | Endpoints (`/api/health`, `/api/places`, `/api/predict-crowd`, `/api/recommend`, `/api/persona`, `/api/chat`) + `pytest`. |
+| **5. Σύνδεση Frontend με Backend (HW3 Step 3)** | ⏳ Εκκρεμεί | — | Vite proxy, επιλογέας σχολής, live ώρα + προσομοίωση ώρας, προφίλ + K-Means persona, ML κατάταξη & εξηγήσεις πλάνων. |
+| **6. Χάρτης Leaflet & Free-Text Chat** | ⏳ Εκκρεμεί | — | Χάρτης Leaflet + OSM με διαδρομή/Google Maps links & ελεύθερο ελληνικό/greeklish chat. |
+| **7. Testing, Fixes & `README.md` (HW3 Steps 4–5)** | ⏳ Εκκρεμεί | — | Πλήρες test suite (`pytest`, `vitest`, `npm run build`), τεκμηρίωση στο `README.md` & τελικό merge/push. |
+
+### Σημειώσεις Τεχνικών Λεπτομερειών & Παραδοχών (για τελικό `README.md`)
+* **Δεδομένα Χώρων & Συνωστισμού:** Τα σημεία αντλούνται από το OpenStreetMap (ODbL 1.0) μέσω Overpass API χωρίς επί πληρωμή API keys. Επειδή δεν διατίθεται ελεύθερο live API συνωστισμού (τύπου Google Popular Times), ο συνωστισμός (`crowd_level`) και η αναμονή (`wait_minutes`) προβλέπονται από το **CART Decision Tree** πάνω σε συνθετικές παρατηρήσεις.
+* **Συνέπεια Διάρκειας Πλάνου (`plan_duration_min` + `wait_minutes`):** Στο `data/plans.json`, το `plan_duration_min` αποθηκεύει τον βασικό χρόνο (παραμονή + όλα τα σκέλη περπατήματος με επιστροφή στη σχολή) *χωρίς* την αναμονή. Η προβλεπόμενη αναμονή προστίθεται δυναμικά και με τον ίδιο ακριβώς κανόνα τόσο στη γεννήτρια συνθετικών δεδομένων όσο και στο live inference.
