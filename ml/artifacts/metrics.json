@@ -1,0 +1,199 @@
+{
+  "seed": 42,
+  "cart": {
+    "test_samples": 1000,
+    "best_params": {
+      "classifier": {
+        "max_depth": 10,
+        "min_samples_leaf": 5
+      },
+      "regressor": {
+        "max_depth": 11,
+        "min_samples_leaf": 5
+      },
+      "cv_accuracy": 0.803,
+      "cv_wait_mae": 1.1052
+    },
+    "tree_depth": 10,
+    "n_leaves": 244,
+    "root_gini": 0.6523,
+    "train_weighted_leaf_gini": 0.1945,
+    "test_weighted_leaf_gini": 0.176,
+    "crowd_accuracy": 0.795,
+    "crowd_macro_f1": 0.7989,
+    "class_labels": [
+      "low",
+      "medium",
+      "high"
+    ],
+    "confusion_matrix": [
+      [
+        351,
+        60,
+        2
+      ],
+      [
+        80,
+        239,
+        24
+      ],
+      [
+        0,
+        39,
+        205
+      ]
+    ],
+    "wait_mae_min": 1.086,
+    "wait_rmse_min": 1.89,
+    "wait_r2": 0.8515
+  },
+  "knn": {
+    "best_k": 13,
+    "test_interactions": 1995,
+    "unseen_test_students": 96,
+    "roc_auc": 0.9581,
+    "accuracy": 0.8952,
+    "f1_score": 0.9094,
+    "top1_hit_rate": 0.9792,
+    "precision_at_3": 0.9861,
+    "ndcg_at_3": 0.9847,
+    "k_sweep": [
+      {
+        "k": 3,
+        "val_roc_auc": 0.9256,
+        "val_accuracy": 0.8806,
+        "val_top1_hit_rate": 0.9481
+      },
+      {
+        "k": 5,
+        "val_roc_auc": 0.9493,
+        "val_accuracy": 0.888,
+        "val_top1_hit_rate": 0.961
+      },
+      {
+        "k": 9,
+        "val_roc_auc": 0.9589,
+        "val_accuracy": 0.8874,
+        "val_top1_hit_rate": 0.987
+      },
+      {
+        "k": 13,
+        "val_roc_auc": 0.9616,
+        "val_accuracy": 0.8905,
+        "val_top1_hit_rate": 1.0
+      },
+      {
+        "k": 19,
+        "val_roc_auc": 0.961,
+        "val_accuracy": 0.8837,
+        "val_top1_hit_rate": 1.0
+      },
+      {
+        "k": 25,
+        "val_roc_auc": 0.9597,
+        "val_accuracy": 0.8769,
+        "val_top1_hit_rate": 0.987
+      },
+      {
+        "k": 35,
+        "val_roc_auc": 0.9587,
+        "val_accuracy": 0.8725,
+        "val_top1_hit_rate": 1.0
+      },
+      {
+        "k": 45,
+        "val_roc_auc": 0.9583,
+        "val_accuracy": 0.8719,
+        "val_top1_hit_rate": 1.0
+      }
+    ]
+  },
+  "kmeans": {
+    "best_k": 5,
+    "n_students": 480,
+    "silhouette_score": 0.5424,
+    "inertia_sse": 593.64,
+    "border_ratio_threshold": 1.35,
+    "clear_assignments_pct": 98.8,
+    "uncertain_border_pct": 1.2,
+    "k_sweep": [
+      {
+        "k": 2,
+        "silhouette": 0.4139,
+        "inertia_sse": 2141.42
+      },
+      {
+        "k": 3,
+        "silhouette": 0.4524,
+        "inertia_sse": 1459.4
+      },
+      {
+        "k": 4,
+        "silhouette": 0.4971,
+        "inertia_sse": 932.71
+      },
+      {
+        "k": 5,
+        "silhouette": 0.5424,
+        "inertia_sse": 593.64
+      },
+      {
+        "k": 6,
+        "silhouette": 0.4943,
+        "inertia_sse": 551.32
+      },
+      {
+        "k": 7,
+        "silhouette": 0.4025,
+        "inertia_sse": 531.35
+      },
+      {
+        "k": 8,
+        "silhouette": 0.3341,
+        "inertia_sse": 511.18
+      }
+    ],
+    "clusters": [
+      {
+        "cluster_id": 0,
+        "name_el": "Καλοφαγάς Διαλείμματος",
+        "size": 93,
+        "share_pct": 19.4,
+        "mean_silhouette": 0.5576,
+        "clear_share_pct": 97.8
+      },
+      {
+        "cluster_id": 1,
+        "name_el": "Κοινωνικός Λάτρης του Καφέ",
+        "size": 100,
+        "share_pct": 20.8,
+        "mean_silhouette": 0.4916,
+        "clear_share_pct": 98.0
+      },
+      {
+        "cluster_id": 2,
+        "name_el": "Οικονομικός & Χαλαρός (Πάρκο / Κολατσιό)",
+        "size": 103,
+        "share_pct": 21.5,
+        "mean_silhouette": 0.5649,
+        "clear_share_pct": 99.0
+      },
+      {
+        "cluster_id": 3,
+        "name_el": "Ψηφιακός Μελετητής Καφέ (Laptop & Wi-Fi)",
+        "size": 84,
+        "share_pct": 17.5,
+        "mean_silhouette": 0.5106,
+        "clear_share_pct": 100.0
+      },
+      {
+        "cluster_id": 4,
+        "name_el": "Εστιασμένος Μελετητής Βιβλιοθήκης",
+        "size": 100,
+        "share_pct": 20.8,
+        "mean_silhouette": 0.5827,
+        "clear_share_pct": 99.0
+      }
+    ]
+  }
+}

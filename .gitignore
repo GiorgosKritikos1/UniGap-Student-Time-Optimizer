@@ -6,3 +6,8 @@ dist/
 .DS_Store
 *.log
 .vscode/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
