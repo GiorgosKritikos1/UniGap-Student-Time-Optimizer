@@ -1,0 +1,1793 @@
+{
+  "source": {
+    "attribution": "© OpenStreetMap contributors",
+    "license": "ODbL 1.0",
+    "url": "https://www.openstreetmap.org/copyright",
+    "osm_base_utc": "2026-12-26T16:29:48Z"
+  },
+  "assumptions": {
+    "cost": "Estimated EUR per person for planning only.",
+    "time": "Estimated stay plus all walking legs including return. Add predicted waiting separately.",
+    "quiet": "Library as primary stop. No live noise measurement.",
+    "wifi": "1 only for explicit internet_access=wlan at the primary stop. 0 includes unknown.",
+    "availability": "No live check. Consult opening_hours and access rules before visiting."
+  },
+  "plans": [
+    {
+      "plan_id": "aueb-study-way-82577994",
+      "university": "aueb",
+      "title": "Διάβασμα στη βιβλιοθήκη · Δημοτική Βιβλιοθήκη Αθήνας",
+      "plan_category": "study",
+      "stops": [
+        {
+          "place_id": "way-82577994",
+          "stay_min": 45,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        17,
+        17
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 17,
+      "total_walk_min": 34,
+      "plan_duration_min": 79,
+      "plan_is_quiet": 1,
+      "plan_has_wifi": 1,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "aueb-study-node-4714979290",
+      "university": "aueb",
+      "title": "Μελέτη με καφέ και Wi-Fi · Meli",
+      "plan_category": "study",
+      "stops": [
+        {
+          "place_id": "node-4714979290",
+          "stay_min": 40,
+          "cost_eur": 4
+        }
+      ],
+      "walk_legs_min": [
+        6,
+        6
+      ],
+      "plan_cost_eur": 4,
+      "plan_walk_min": 6,
+      "total_walk_min": 12,
+      "plan_duration_min": 52,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 1,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "aueb-study-node-5461341537",
+      "university": "aueb",
+      "title": "Μελέτη με καφέ και Wi-Fi · Δυναστεία",
+      "plan_category": "study",
+      "stops": [
+        {
+          "place_id": "node-5461341537",
+          "stay_min": 40,
+          "cost_eur": 4
+        }
+      ],
+      "walk_legs_min": [
+        16,
+        16
+      ],
+      "plan_cost_eur": 4,
+      "plan_walk_min": 16,
+      "total_walk_min": 32,
+      "plan_duration_min": 72,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 1,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "aueb-coffee-node-4394491722",
+      "university": "aueb",
+      "title": "Διάλειμμα για καφέ · Francy's",
+      "plan_category": "coffee",
+      "stops": [
+        {
+          "place_id": "node-4394491722",
+          "stay_min": 20,
+          "cost_eur": 3
+        }
+      ],
+      "walk_legs_min": [
+        1,
+        1
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 1,
+      "total_walk_min": 2,
+      "plan_duration_min": 22,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "aueb-coffee-node-12383146307",
+      "university": "aueb",
+      "title": "Διάλειμμα για καφέ · Κυλικείο Δεριγνύ",
+      "plan_category": "coffee",
+      "stops": [
+        {
+          "place_id": "node-12383146307",
+          "stay_min": 20,
+          "cost_eur": 3
+        }
+      ],
+      "walk_legs_min": [
+        1,
+        1
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 1,
+      "total_walk_min": 2,
+      "plan_duration_min": 22,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "aueb-coffee-node-7796142686",
+      "university": "aueb",
+      "title": "Διάλειμμα για καφέ · Στροφές",
+      "plan_category": "coffee",
+      "stops": [
+        {
+          "place_id": "node-7796142686",
+          "stay_min": 20,
+          "cost_eur": 3
+        }
+      ],
+      "walk_legs_min": [
+        3,
+        3
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 3,
+      "total_walk_min": 6,
+      "plan_duration_min": 26,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "aueb-food-node-5628293375",
+      "university": "aueb",
+      "title": "Στάση στον φούρνο · Βενέτη",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "node-5628293375",
+          "stay_min": 10,
+          "cost_eur": 3
+        }
+      ],
+      "walk_legs_min": [
+        4,
+        4
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 4,
+      "total_walk_min": 8,
+      "plan_duration_min": 18,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "aueb-food-node-4678765911",
+      "university": "aueb",
+      "title": "Γεύμα · Domino's",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "node-4678765911",
+          "stay_min": 35,
+          "cost_eur": 12
+        }
+      ],
+      "walk_legs_min": [
+        3,
+        3
+      ],
+      "plan_cost_eur": 12,
+      "plan_walk_min": 3,
+      "total_walk_min": 6,
+      "plan_duration_min": 41,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "aueb-food-node-4255035189",
+      "university": "aueb",
+      "title": "Γρήγορο γεύμα · Noste",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "node-4255035189",
+          "stay_min": 20,
+          "cost_eur": 6
+        }
+      ],
+      "walk_legs_min": [
+        4,
+        4
+      ],
+      "plan_cost_eur": 6,
+      "plan_walk_min": 4,
+      "total_walk_min": 8,
+      "plan_duration_min": 28,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 1,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "aueb-food-node-4634286227",
+      "university": "aueb",
+      "title": "Γρήγορο γεύμα · η Ήπειρος",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "node-4634286227",
+          "stay_min": 20,
+          "cost_eur": 6
+        }
+      ],
+      "walk_legs_min": [
+        3,
+        3
+      ],
+      "plan_cost_eur": 6,
+      "plan_walk_min": 3,
+      "total_walk_min": 6,
+      "plan_duration_min": 26,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "aueb-relax-way-82619458",
+      "university": "aueb",
+      "title": "Βόλτα και χαλάρωση · Πλατεία Αιγύπτου",
+      "plan_category": "relax",
+      "stops": [
+        {
+          "place_id": "way-82619458",
+          "stay_min": 15,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        6,
+        6
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 6,
+      "total_walk_min": 12,
+      "plan_duration_min": 27,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "aueb-relax-way-1566325327",
+      "university": "aueb",
+      "title": "Βόλτα και χαλάρωση · Πεδίον Άρεως",
+      "plan_category": "relax",
+      "stops": [
+        {
+          "place_id": "way-1566325327",
+          "stay_min": 15,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        7,
+        7
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 7,
+      "total_walk_min": 14,
+      "plan_duration_min": 29,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "aueb-relax-way-864044319",
+      "university": "aueb",
+      "title": "Βόλτα και χαλάρωση · Πλατεία Παύλου Μπακογιάννη",
+      "plan_category": "relax",
+      "stops": [
+        {
+          "place_id": "way-864044319",
+          "stay_min": 15,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        14,
+        14
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 14,
+      "total_walk_min": 28,
+      "plan_duration_min": 43,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "aueb-food-way-82619458",
+      "university": "aueb",
+      "title": "Κολατσιό από το σπίτι · Πλατεία Αιγύπτου",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "way-82619458",
+          "stay_min": 15,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        6,
+        6
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 6,
+      "total_walk_min": 12,
+      "plan_duration_min": 27,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": true
+    },
+    {
+      "plan_id": "aueb-study-way-82577994-node-4394491722",
+      "university": "aueb",
+      "title": "Διάβασμα και καφές · Δημοτική Βιβλιοθήκη Αθήνας → Francy's",
+      "plan_category": "study",
+      "stops": [
+        {
+          "place_id": "way-82577994",
+          "stay_min": 35,
+          "cost_eur": 0
+        },
+        {
+          "place_id": "node-4394491722",
+          "stay_min": 15,
+          "cost_eur": 3
+        }
+      ],
+      "walk_legs_min": [
+        17,
+        17,
+        1
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 17,
+      "total_walk_min": 35,
+      "plan_duration_min": 85,
+      "plan_is_quiet": 1,
+      "plan_has_wifi": 1,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "aueb-coffee-node-12383146307-way-82619458",
+      "university": "aueb",
+      "title": "Καφές και βόλτα · Κυλικείο Δεριγνύ → Πλατεία Αιγύπτου",
+      "plan_category": "coffee",
+      "stops": [
+        {
+          "place_id": "node-12383146307",
+          "stay_min": 15,
+          "cost_eur": 3
+        },
+        {
+          "place_id": "way-82619458",
+          "stay_min": 20,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        1,
+        7,
+        6
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 6,
+      "total_walk_min": 14,
+      "plan_duration_min": 49,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "aueb-food-node-5628293375-way-82619458",
+      "university": "aueb",
+      "title": "Σνακ και βόλτα · Βενέτη → Πλατεία Αιγύπτου",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "node-5628293375",
+          "stay_min": 10,
+          "cost_eur": 3
+        },
+        {
+          "place_id": "way-82619458",
+          "stay_min": 15,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        4,
+        3,
+        6
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 6,
+      "total_walk_min": 13,
+      "plan_duration_min": 38,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "unipi-study-way-264854272",
+      "university": "unipi",
+      "title": "Διάβασμα στη βιβλιοθήκη · Δανειστική Βιβλιοθήκη Καίτη Λασκαρίδη",
+      "plan_category": "study",
+      "stops": [
+        {
+          "place_id": "way-264854272",
+          "stay_min": 45,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        8,
+        8
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 8,
+      "total_walk_min": 16,
+      "plan_duration_min": 61,
+      "plan_is_quiet": 1,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "unipi-study-node-3397483422",
+      "university": "unipi",
+      "title": "Διάβασμα στη βιβλιοθήκη · Δημοτική Βιβλιοθήκη",
+      "plan_category": "study",
+      "stops": [
+        {
+          "place_id": "node-3397483422",
+          "stay_min": 45,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        11,
+        11
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 11,
+      "total_walk_min": 22,
+      "plan_duration_min": 67,
+      "plan_is_quiet": 1,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "unipi-study-node-4008262070",
+      "university": "unipi",
+      "title": "Μελέτη με καφέ και Wi-Fi · Fits",
+      "plan_category": "study",
+      "stops": [
+        {
+          "place_id": "node-4008262070",
+          "stay_min": 40,
+          "cost_eur": 4
+        }
+      ],
+      "walk_legs_min": [
+        6,
+        6
+      ],
+      "plan_cost_eur": 4,
+      "plan_walk_min": 6,
+      "total_walk_min": 12,
+      "plan_duration_min": 52,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 1,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "unipi-study-node-2952152315",
+      "university": "unipi",
+      "title": "Μελέτη με καφέ και Wi-Fi · Gazi College",
+      "plan_category": "study",
+      "stops": [
+        {
+          "place_id": "node-2952152315",
+          "stay_min": 40,
+          "cost_eur": 4
+        }
+      ],
+      "walk_legs_min": [
+        7,
+        7
+      ],
+      "plan_cost_eur": 4,
+      "plan_walk_min": 7,
+      "total_walk_min": 14,
+      "plan_duration_min": 54,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 1,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "unipi-coffee-node-5483687745",
+      "university": "unipi",
+      "title": "Διάλειμμα για καφέ · Μπρίκι",
+      "plan_category": "coffee",
+      "stops": [
+        {
+          "place_id": "node-5483687745",
+          "stay_min": 20,
+          "cost_eur": 3
+        }
+      ],
+      "walk_legs_min": [
+        2,
+        2
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 2,
+      "total_walk_min": 4,
+      "plan_duration_min": 24,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "unipi-coffee-node-5483687958",
+      "university": "unipi",
+      "title": "Διάλειμμα για καφέ · Lostre",
+      "plan_category": "coffee",
+      "stops": [
+        {
+          "place_id": "node-5483687958",
+          "stay_min": 20,
+          "cost_eur": 3
+        }
+      ],
+      "walk_legs_min": [
+        1,
+        1
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 1,
+      "total_walk_min": 2,
+      "plan_duration_min": 22,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "unipi-coffee-node-6322568485",
+      "university": "unipi",
+      "title": "Διάλειμμα για καφέ · Καφελόγιο",
+      "plan_category": "coffee",
+      "stops": [
+        {
+          "place_id": "node-6322568485",
+          "stay_min": 20,
+          "cost_eur": 3
+        }
+      ],
+      "walk_legs_min": [
+        2,
+        2
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 2,
+      "total_walk_min": 4,
+      "plan_duration_min": 24,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "unipi-food-node-3889840046",
+      "university": "unipi",
+      "title": "Στάση στον φούρνο · George's Bakery",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "node-3889840046",
+          "stay_min": 10,
+          "cost_eur": 3
+        }
+      ],
+      "walk_legs_min": [
+        2,
+        2
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 2,
+      "total_walk_min": 4,
+      "plan_duration_min": 14,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "unipi-food-node-3889697264",
+      "university": "unipi",
+      "title": "Γρήγορο γεύμα · Γρηγόρης",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "node-3889697264",
+          "stay_min": 20,
+          "cost_eur": 6
+        }
+      ],
+      "walk_legs_min": [
+        2,
+        2
+      ],
+      "plan_cost_eur": 6,
+      "plan_walk_min": 2,
+      "total_walk_min": 4,
+      "plan_duration_min": 24,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "unipi-food-node-3891130945",
+      "university": "unipi",
+      "title": "Γρήγορο γεύμα · Τάκα-Τάκα",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "node-3891130945",
+          "stay_min": 20,
+          "cost_eur": 6
+        }
+      ],
+      "walk_legs_min": [
+        5,
+        5
+      ],
+      "plan_cost_eur": 6,
+      "plan_walk_min": 5,
+      "total_walk_min": 10,
+      "plan_duration_min": 30,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "unipi-food-node-12709536655",
+      "university": "unipi",
+      "title": "Γεύμα · Shisan",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "node-12709536655",
+          "stay_min": 35,
+          "cost_eur": 12
+        }
+      ],
+      "walk_legs_min": [
+        4,
+        4
+      ],
+      "plan_cost_eur": 12,
+      "plan_walk_min": 4,
+      "total_walk_min": 8,
+      "plan_duration_min": 43,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "unipi-relax-way-150239739",
+      "university": "unipi",
+      "title": "Βόλτα και χαλάρωση · Άλσος Προφήτη Ηλία",
+      "plan_category": "relax",
+      "stops": [
+        {
+          "place_id": "way-150239739",
+          "stay_min": 15,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        5,
+        5
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 5,
+      "total_walk_min": 10,
+      "plan_duration_min": 25,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "unipi-relax-way-481744105",
+      "university": "unipi",
+      "title": "Βόλτα και χαλάρωση · Πλατεία Λυρικού Θεάτρου",
+      "plan_category": "relax",
+      "stops": [
+        {
+          "place_id": "way-481744105",
+          "stay_min": 15,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        6,
+        6
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 6,
+      "total_walk_min": 12,
+      "plan_duration_min": 27,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "unipi-relax-way-266228757",
+      "university": "unipi",
+      "title": "Βόλτα και χαλάρωση · Πλατεία Σκουφά",
+      "plan_category": "relax",
+      "stops": [
+        {
+          "place_id": "way-266228757",
+          "stay_min": 15,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        10,
+        10
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 10,
+      "total_walk_min": 20,
+      "plan_duration_min": 35,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "unipi-food-way-150239739",
+      "university": "unipi",
+      "title": "Κολατσιό από το σπίτι · Άλσος Προφήτη Ηλία",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "way-150239739",
+          "stay_min": 15,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        5,
+        5
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 5,
+      "total_walk_min": 10,
+      "plan_duration_min": 25,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": true
+    },
+    {
+      "plan_id": "unipi-study-way-264854272-node-5483687958",
+      "university": "unipi",
+      "title": "Διάβασμα και καφές · Δανειστική Βιβλιοθήκη Καίτη Λασκαρίδη → Lostre",
+      "plan_category": "study",
+      "stops": [
+        {
+          "place_id": "way-264854272",
+          "stay_min": 35,
+          "cost_eur": 0
+        },
+        {
+          "place_id": "node-5483687958",
+          "stay_min": 15,
+          "cost_eur": 3
+        }
+      ],
+      "walk_legs_min": [
+        8,
+        8,
+        1
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 8,
+      "total_walk_min": 17,
+      "plan_duration_min": 67,
+      "plan_is_quiet": 1,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "unipi-coffee-node-5483687958-way-150239739",
+      "university": "unipi",
+      "title": "Καφές και βόλτα · Lostre → Άλσος Προφήτη Ηλία",
+      "plan_category": "coffee",
+      "stops": [
+        {
+          "place_id": "node-5483687958",
+          "stay_min": 15,
+          "cost_eur": 3
+        },
+        {
+          "place_id": "way-150239739",
+          "stay_min": 20,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        1,
+        6,
+        5
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 5,
+      "total_walk_min": 12,
+      "plan_duration_min": 47,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "unipi-food-node-3889840046-way-150239739",
+      "university": "unipi",
+      "title": "Σνακ και βόλτα · George's Bakery → Άλσος Προφήτη Ηλία",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "node-3889840046",
+          "stay_min": 10,
+          "cost_eur": 3
+        },
+        {
+          "place_id": "way-150239739",
+          "stay_min": 15,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        2,
+        7,
+        5
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 5,
+      "total_walk_min": 14,
+      "plan_duration_min": 39,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "ekpa_law-study-node-5638353305",
+      "university": "ekpa_law",
+      "title": "Διάβασμα στη βιβλιοθήκη · Φοιτητικό Αναγνωστήριο και Βιβλιοθήκη",
+      "plan_category": "study",
+      "stops": [
+        {
+          "place_id": "node-5638353305",
+          "stay_min": 45,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        5,
+        5
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 5,
+      "total_walk_min": 10,
+      "plan_duration_min": 55,
+      "plan_is_quiet": 1,
+      "plan_has_wifi": 1,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "ekpa_law-study-node-5829572783",
+      "university": "ekpa_law",
+      "title": "Διάβασμα στη βιβλιοθήκη · Βιβλιοθήκη Νομικής Σχολής",
+      "plan_category": "study",
+      "stops": [
+        {
+          "place_id": "node-5829572783",
+          "stay_min": 45,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        6,
+        6
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 6,
+      "total_walk_min": 12,
+      "plan_duration_min": 57,
+      "plan_is_quiet": 1,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "ekpa_law-study-node-4579524442",
+      "university": "ekpa_law",
+      "title": "Μελέτη με καφέ και Wi-Fi · Ιπποπόταμος",
+      "plan_category": "study",
+      "stops": [
+        {
+          "place_id": "node-4579524442",
+          "stay_min": 40,
+          "cost_eur": 4
+        }
+      ],
+      "walk_legs_min": [
+        4,
+        4
+      ],
+      "plan_cost_eur": 4,
+      "plan_walk_min": 4,
+      "total_walk_min": 8,
+      "plan_duration_min": 48,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 1,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "ekpa_law-study-node-7195538441",
+      "university": "ekpa_law",
+      "title": "Μελέτη με καφέ και Wi-Fi · Il Gufo",
+      "plan_category": "study",
+      "stops": [
+        {
+          "place_id": "node-7195538441",
+          "stay_min": 40,
+          "cost_eur": 4
+        }
+      ],
+      "walk_legs_min": [
+        7,
+        7
+      ],
+      "plan_cost_eur": 4,
+      "plan_walk_min": 7,
+      "total_walk_min": 14,
+      "plan_duration_min": 54,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 1,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "ekpa_law-coffee-node-3868375093",
+      "university": "ekpa_law",
+      "title": "Διάλειμμα για καφέ · Mikel",
+      "plan_category": "coffee",
+      "stops": [
+        {
+          "place_id": "node-3868375093",
+          "stay_min": 20,
+          "cost_eur": 3
+        }
+      ],
+      "walk_legs_min": [
+        1,
+        1
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 1,
+      "total_walk_min": 2,
+      "plan_duration_min": 22,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "ekpa_law-coffee-node-4018100189",
+      "university": "ekpa_law",
+      "title": "Διάλειμμα για καφέ · Coffee tree cafe",
+      "plan_category": "coffee",
+      "stops": [
+        {
+          "place_id": "node-4018100189",
+          "stay_min": 20,
+          "cost_eur": 3
+        }
+      ],
+      "walk_legs_min": [
+        2,
+        2
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 2,
+      "total_walk_min": 4,
+      "plan_duration_min": 24,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "ekpa_law-coffee-node-4682160668",
+      "university": "ekpa_law",
+      "title": "Διάλειμμα για καφέ · Loving family",
+      "plan_category": "coffee",
+      "stops": [
+        {
+          "place_id": "node-4682160668",
+          "stay_min": 20,
+          "cost_eur": 3
+        }
+      ],
+      "walk_legs_min": [
+        1,
+        1
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 1,
+      "total_walk_min": 2,
+      "plan_duration_min": 22,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "ekpa_law-food-node-4682160669",
+      "university": "ekpa_law",
+      "title": "Στάση στον φούρνο · Athens Bakery",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "node-4682160669",
+          "stay_min": 10,
+          "cost_eur": 3
+        }
+      ],
+      "walk_legs_min": [
+        1,
+        1
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 1,
+      "total_walk_min": 2,
+      "plan_duration_min": 12,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "ekpa_law-food-node-4682160666",
+      "university": "ekpa_law",
+      "title": "Γρήγορο γεύμα · Γρηγόρης",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "node-4682160666",
+          "stay_min": 20,
+          "cost_eur": 6
+        }
+      ],
+      "walk_legs_min": [
+        1,
+        1
+      ],
+      "plan_cost_eur": 6,
+      "plan_walk_min": 1,
+      "total_walk_min": 2,
+      "plan_duration_min": 22,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "ekpa_law-food-node-6047549156",
+      "university": "ekpa_law",
+      "title": "Γρήγορο γεύμα · Κουλουράδες",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "node-6047549156",
+          "stay_min": 20,
+          "cost_eur": 6
+        }
+      ],
+      "walk_legs_min": [
+        3,
+        3
+      ],
+      "plan_cost_eur": 6,
+      "plan_walk_min": 3,
+      "total_walk_min": 6,
+      "plan_duration_min": 26,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "ekpa_law-food-node-4030594723",
+      "university": "ekpa_law",
+      "title": "Γρήγορο γεύμα · Μακεδονικόν",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "node-4030594723",
+          "stay_min": 20,
+          "cost_eur": 6
+        }
+      ],
+      "walk_legs_min": [
+        4,
+        4
+      ],
+      "plan_cost_eur": 6,
+      "plan_walk_min": 4,
+      "total_walk_min": 8,
+      "plan_duration_min": 28,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "ekpa_law-relax-way-818498058",
+      "university": "ekpa_law",
+      "title": "Βόλτα και χαλάρωση · Πλατεία Αθανάσιου Τσαλδάρη",
+      "plan_category": "relax",
+      "stops": [
+        {
+          "place_id": "way-818498058",
+          "stay_min": 15,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        5,
+        5
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 5,
+      "total_walk_min": 10,
+      "plan_duration_min": 25,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "ekpa_law-relax-way-82123918",
+      "university": "ekpa_law",
+      "title": "Βόλτα και χαλάρωση · Πλατεία Τάσου Βουρνά",
+      "plan_category": "relax",
+      "stops": [
+        {
+          "place_id": "way-82123918",
+          "stay_min": 15,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        7,
+        7
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 7,
+      "total_walk_min": 14,
+      "plan_duration_min": 29,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "ekpa_law-relax-way-115333516",
+      "university": "ekpa_law",
+      "title": "Βόλτα και χαλάρωση · Αυτοδιαχειριζόμενο Πάρκο Ναυαρίνου",
+      "plan_category": "relax",
+      "stops": [
+        {
+          "place_id": "way-115333516",
+          "stay_min": 15,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        7,
+        7
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 7,
+      "total_walk_min": 14,
+      "plan_duration_min": 29,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "ekpa_law-food-way-818498058",
+      "university": "ekpa_law",
+      "title": "Κολατσιό από το σπίτι · Πλατεία Αθανάσιου Τσαλδάρη",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "way-818498058",
+          "stay_min": 15,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        5,
+        5
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 5,
+      "total_walk_min": 10,
+      "plan_duration_min": 25,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": true
+    },
+    {
+      "plan_id": "ekpa_law-study-node-5638353305-node-3868375093",
+      "university": "ekpa_law",
+      "title": "Διάβασμα και καφές · Φοιτητικό Αναγνωστήριο και Βιβλιοθήκη → Mikel",
+      "plan_category": "study",
+      "stops": [
+        {
+          "place_id": "node-5638353305",
+          "stay_min": 35,
+          "cost_eur": 0
+        },
+        {
+          "place_id": "node-3868375093",
+          "stay_min": 15,
+          "cost_eur": 3
+        }
+      ],
+      "walk_legs_min": [
+        5,
+        5,
+        1
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 5,
+      "total_walk_min": 11,
+      "plan_duration_min": 61,
+      "plan_is_quiet": 1,
+      "plan_has_wifi": 1,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "ekpa_law-coffee-node-3868375093-way-818498058",
+      "university": "ekpa_law",
+      "title": "Καφές και βόλτα · Mikel → Πλατεία Αθανάσιου Τσαλδάρη",
+      "plan_category": "coffee",
+      "stops": [
+        {
+          "place_id": "node-3868375093",
+          "stay_min": 15,
+          "cost_eur": 3
+        },
+        {
+          "place_id": "way-818498058",
+          "stay_min": 20,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        1,
+        5,
+        5
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 5,
+      "total_walk_min": 11,
+      "plan_duration_min": 46,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "ekpa_law-food-node-4682160669-way-818498058",
+      "university": "ekpa_law",
+      "title": "Σνακ και βόλτα · Athens Bakery → Πλατεία Αθανάσιου Τσαλδάρη",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "node-4682160669",
+          "stay_min": 10,
+          "cost_eur": 3
+        },
+        {
+          "place_id": "way-818498058",
+          "stay_min": 15,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        1,
+        4,
+        5
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 5,
+      "total_walk_min": 10,
+      "plan_duration_min": 35,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "panteion-study-node-3993023556",
+      "university": "panteion",
+      "title": "Διάβασμα στη βιβλιοθήκη · Βιβλιοθήκη και Κέντρο Πληροφόρησης",
+      "plan_category": "study",
+      "stops": [
+        {
+          "place_id": "node-3993023556",
+          "stay_min": 45,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        1,
+        1
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 1,
+      "total_walk_min": 2,
+      "plan_duration_min": 47,
+      "plan_is_quiet": 1,
+      "plan_has_wifi": 1,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "panteion-study-node-4248790544",
+      "university": "panteion",
+      "title": "Διάβασμα στη βιβλιοθήκη · Δημοτική Βιβλιοθήκη Καλλιθέας",
+      "plan_category": "study",
+      "stops": [
+        {
+          "place_id": "node-4248790544",
+          "stay_min": 45,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        18,
+        18
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 18,
+      "total_walk_min": 36,
+      "plan_duration_min": 81,
+      "plan_is_quiet": 1,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "panteion-study-node-3485499204",
+      "university": "panteion",
+      "title": "Μελέτη με καφέ και Wi-Fi · Άνω Τελεία",
+      "plan_category": "study",
+      "stops": [
+        {
+          "place_id": "node-3485499204",
+          "stay_min": 40,
+          "cost_eur": 4
+        }
+      ],
+      "walk_legs_min": [
+        8,
+        8
+      ],
+      "plan_cost_eur": 4,
+      "plan_walk_min": 8,
+      "total_walk_min": 16,
+      "plan_duration_min": 56,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 1,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "panteion-study-node-11483335271",
+      "university": "panteion",
+      "title": "Μελέτη με καφέ και Wi-Fi · Θεατράλε",
+      "plan_category": "study",
+      "stops": [
+        {
+          "place_id": "node-11483335271",
+          "stay_min": 40,
+          "cost_eur": 4
+        }
+      ],
+      "walk_legs_min": [
+        11,
+        11
+      ],
+      "plan_cost_eur": 4,
+      "plan_walk_min": 11,
+      "total_walk_min": 22,
+      "plan_duration_min": 62,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 1,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "panteion-coffee-node-4223578607",
+      "university": "panteion",
+      "title": "Διάλειμμα για καφέ · Pilot",
+      "plan_category": "coffee",
+      "stops": [
+        {
+          "place_id": "node-4223578607",
+          "stay_min": 20,
+          "cost_eur": 3
+        }
+      ],
+      "walk_legs_min": [
+        2,
+        2
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 2,
+      "total_walk_min": 4,
+      "plan_duration_min": 24,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "panteion-coffee-node-4761611844",
+      "university": "panteion",
+      "title": "Διάλειμμα για καφέ · Coffee Island",
+      "plan_category": "coffee",
+      "stops": [
+        {
+          "place_id": "node-4761611844",
+          "stay_min": 20,
+          "cost_eur": 3
+        }
+      ],
+      "walk_legs_min": [
+        1,
+        1
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 1,
+      "total_walk_min": 2,
+      "plan_duration_min": 22,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "panteion-coffee-node-10767091056",
+      "university": "panteion",
+      "title": "Διάλειμμα για καφέ · Project R",
+      "plan_category": "coffee",
+      "stops": [
+        {
+          "place_id": "node-10767091056",
+          "stay_min": 20,
+          "cost_eur": 3
+        }
+      ],
+      "walk_legs_min": [
+        2,
+        2
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 2,
+      "total_walk_min": 4,
+      "plan_duration_min": 24,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "panteion-food-node-4015408224",
+      "university": "panteion",
+      "title": "Στάση στον φούρνο · Κουκακιώτικη Γωνιά",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "node-4015408224",
+          "stay_min": 10,
+          "cost_eur": 3
+        }
+      ],
+      "walk_legs_min": [
+        6,
+        6
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 6,
+      "total_walk_min": 12,
+      "plan_duration_min": 22,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "panteion-food-node-4345355855",
+      "university": "panteion",
+      "title": "Γρήγορο γεύμα · Everest",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "node-4345355855",
+          "stay_min": 20,
+          "cost_eur": 6
+        }
+      ],
+      "walk_legs_min": [
+        1,
+        1
+      ],
+      "plan_cost_eur": 6,
+      "plan_walk_min": 1,
+      "total_walk_min": 2,
+      "plan_duration_min": 22,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "panteion-food-node-14084433237",
+      "university": "panteion",
+      "title": "Γρήγορο γεύμα · Αφετηριάκι",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "node-14084433237",
+          "stay_min": 20,
+          "cost_eur": 6
+        }
+      ],
+      "walk_legs_min": [
+        1,
+        1
+      ],
+      "plan_cost_eur": 6,
+      "plan_walk_min": 1,
+      "total_walk_min": 2,
+      "plan_duration_min": 22,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "panteion-food-node-4761612022",
+      "university": "panteion",
+      "title": "Γρήγορο γεύμα · Γρηγόρης",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "node-4761612022",
+          "stay_min": 20,
+          "cost_eur": 6
+        }
+      ],
+      "walk_legs_min": [
+        1,
+        1
+      ],
+      "plan_cost_eur": 6,
+      "plan_walk_min": 1,
+      "total_walk_min": 2,
+      "plan_duration_min": 22,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "panteion-relax-way-68613268",
+      "university": "panteion",
+      "title": "Βόλτα και χαλάρωση · Περιβολάκι Εθνικής Αντίστασης",
+      "plan_category": "relax",
+      "stops": [
+        {
+          "place_id": "way-68613268",
+          "stay_min": 15,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        7,
+        7
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 7,
+      "total_walk_min": 14,
+      "plan_duration_min": 29,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "panteion-relax-relation-17265605",
+      "university": "panteion",
+      "title": "Βόλτα και χαλάρωση · Πάρκο Δημάρχου Δημήτρη Μπέη",
+      "plan_category": "relax",
+      "stops": [
+        {
+          "place_id": "relation-17265605",
+          "stay_min": 15,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        7,
+        7
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 7,
+      "total_walk_min": 14,
+      "plan_duration_min": 29,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "panteion-relax-way-132557037",
+      "university": "panteion",
+      "title": "Βόλτα και χαλάρωση · πλατεία Αγίου Σώστη",
+      "plan_category": "relax",
+      "stops": [
+        {
+          "place_id": "way-132557037",
+          "stay_min": 15,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        12,
+        12
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 12,
+      "total_walk_min": 24,
+      "plan_duration_min": 39,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "panteion-food-way-68613268",
+      "university": "panteion",
+      "title": "Κολατσιό από το σπίτι · Περιβολάκι Εθνικής Αντίστασης",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "way-68613268",
+          "stay_min": 15,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        7,
+        7
+      ],
+      "plan_cost_eur": 0,
+      "plan_walk_min": 7,
+      "total_walk_min": 14,
+      "plan_duration_min": 29,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": true
+    },
+    {
+      "plan_id": "panteion-study-node-3993023556-node-4761611844",
+      "university": "panteion",
+      "title": "Διάβασμα και καφές · Βιβλιοθήκη και Κέντρο Πληροφόρησης → Coffee Island",
+      "plan_category": "study",
+      "stops": [
+        {
+          "place_id": "node-3993023556",
+          "stay_min": 35,
+          "cost_eur": 0
+        },
+        {
+          "place_id": "node-4761611844",
+          "stay_min": 15,
+          "cost_eur": 3
+        }
+      ],
+      "walk_legs_min": [
+        1,
+        1,
+        1
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 1,
+      "total_walk_min": 3,
+      "plan_duration_min": 53,
+      "plan_is_quiet": 1,
+      "plan_has_wifi": 1,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "panteion-coffee-node-10767091056-way-68613268",
+      "university": "panteion",
+      "title": "Καφές και βόλτα · Project R → Περιβολάκι Εθνικής Αντίστασης",
+      "plan_category": "coffee",
+      "stops": [
+        {
+          "place_id": "node-10767091056",
+          "stay_min": 15,
+          "cost_eur": 3
+        },
+        {
+          "place_id": "way-68613268",
+          "stay_min": 20,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        2,
+        6,
+        7
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 7,
+      "total_walk_min": 15,
+      "plan_duration_min": 50,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    },
+    {
+      "plan_id": "panteion-food-node-4015408224-way-68613268",
+      "university": "panteion",
+      "title": "Σνακ και βόλτα · Κουκακιώτικη Γωνιά → Περιβολάκι Εθνικής Αντίστασης",
+      "plan_category": "food",
+      "stops": [
+        {
+          "place_id": "node-4015408224",
+          "stay_min": 10,
+          "cost_eur": 3
+        },
+        {
+          "place_id": "way-68613268",
+          "stay_min": 15,
+          "cost_eur": 0
+        }
+      ],
+      "walk_legs_min": [
+        6,
+        3,
+        7
+      ],
+      "plan_cost_eur": 3,
+      "plan_walk_min": 7,
+      "total_walk_min": 16,
+      "plan_duration_min": 41,
+      "plan_is_quiet": 0,
+      "plan_has_wifi": 0,
+      "requires_food_from_home": false
+    }
+  ]
+}
