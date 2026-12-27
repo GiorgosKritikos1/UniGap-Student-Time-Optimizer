@@ -1,4 +1,4 @@
-import test from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { sharePlanMessage } from '../src/sharing.js';
 test('native sharing receives the exact title and message',async()=>{

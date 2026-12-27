@@ -1,4 +1,4 @@
-import test from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import { defaultPreferences, moods, places, plans, recommendPlans, evaluatePlan, getPlanPlaces, routeLegs, budgetOptions } from '../src/mockData.js';
 import { sessionStatus, conditionsKey } from '../src/planSession.js';
