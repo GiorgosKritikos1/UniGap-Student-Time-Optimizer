@@ -22,6 +22,7 @@ export default function Dashboard({
   onTimePreset,
   onTimeCustom,
   acceptedPlan,
+  activeElapsed,
   elapsed,
   reminder,
   onReminder,
@@ -174,7 +175,7 @@ export default function Dashboard({
 
       {acceptedPlan && (
         <section className="surface selected-plan active-summary">
-          <span className="eyebrow">✓ Ενεργό πλάνο · {activeCampus.shortName}</span>
+          <span className="eyebrow">✓ Ενεργό πλάνο · {acceptedPlan.campusName}</span>
           <h2>{acceptedPlan.title}</h2>
           <p>
             {getPlanStopNames(acceptedPlan).join(' → ')} ·{' '}
@@ -182,12 +183,12 @@ export default function Dashboard({
           </p>
           <p>Επιστροφή στη σχολή: {timeLabel(acceptedPlan.returnMinute)}</p>
           <p className="countdown">
-            Απομένουν {Math.max(0, Math.ceil(gapMinutes - elapsed))}′ έως{' '}
-            {timeLabel((acceptedPlan.startMinute ?? startMinute) + gapMinutes)}
+            Απομένουν {Math.max(0, Math.ceil(acceptedPlan.gapMinutes - activeElapsed))}′ έως{' '}
+            {timeLabel((acceptedPlan.startMinute ?? startMinute) + acceptedPlan.gapMinutes)}
           </p>
           <p>
-            Επόμενο μάθημα · {activeCampus.shortName} ·{' '}
-            {timeLabel((acceptedPlan.startMinute ?? startMinute) + gapMinutes)}
+            Επόμενο μάθημα · {acceptedPlan.campusName} ·{' '}
+            {timeLabel((acceptedPlan.startMinute ?? startMinute) + acceptedPlan.gapMinutes)}
             <br />
             Αναχώρηση από τον τελευταίο χώρο: {timeLabel(acceptedPlan.departure)}
           </p>
