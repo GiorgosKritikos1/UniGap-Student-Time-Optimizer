@@ -21,11 +21,12 @@ import { sharePlanMessage } from './sharing.js';
 import { sessionStatus, conditionsKey } from './planSession.js';
 import { AppHeader, BottomNav } from './components/UI.jsx';
 import ChatbotDemo from './components/ChatbotDemo.jsx';
-import { getPlanStopNames } from './components/PlanCard.jsx';
+import PlanCard, { getPlanStopNames } from './components/PlanCard.jsx';
 import Dashboard from './screens/Dashboard.jsx';
 import Recommendations from './screens/Recommendations.jsx';
-import MapView from './screens/MapView.jsx';
 import Profile from './screens/Profile.jsx';
+
+const MapView = React.lazy(() => import('./screens/MapView.jsx'));
 
 function readStorage(key, fallback) {
   try {
@@ -81,11 +82,16 @@ export default function App() {
   const [persona, setPersona] = useState(null);
   const [loadingPlans, setLoadingPlans] = useState(false);
   const [personaLoading, setPersonaLoading] = useState(false);
-  const [backendOnline, setBackendOnline] = useState(true);
+  const [services, setServices] = useState({ places: true, plans: true, persona: true });
+  const backendOnline = services.places && services.plans && services.persona;
+  const report = useCallback((service, ok) => {
+    setServices(prev => prev[service] === ok ? prev : { ...prev, [service]: ok });
+  }, []);
   const [retryTick, setRetryTick] = useState(0);
 
   const [acceptedPlan, setAcceptedPlan] = useState(null);
   const [acceptedConditions, setAcceptedConditions] = useState('');
+  const [chatPlan, setChatPlan] = useState(null);
   const [mapPlan, setMapPlan] = useState(null);
   const [toast, setToast] = useState(null);
   const [shareText, setShareText] = useState('');
@@ -96,6 +102,7 @@ export default function App() {
   const elapsedMinute = Math.floor(elapsed);
   const remaining = Math.max(0, gapMinutes - elapsedMinute);
 
+  const activeElapsed = acceptedPlan ? Math.max(0, (now - acceptedPlan.acceptedAt) / 60000) : 0;
   const scrollRef = useRef(null);
   const reminderSent = useRef(null);
   const shareDialog = useRef(null);
@@ -148,7 +155,7 @@ export default function App() {
   );
 
   useEffect(() => {
-    const status = sessionStatus(acceptedPlan, elapsed, gapMinutes, profile.notifications);
+    const status = sessionStatus(acceptedPlan, activeElapsed, acceptedPlan?.gapMinutes, profile.notifications);
     if (status === 'expired') {
       setAcceptedPlan(null);
       setMapPlan(null);
@@ -156,12 +163,12 @@ export default function App() {
     } else if (status === 'reminder' && reminderSent.current !== acceptedPlan.id) {
       reminderSent.current = acceptedPlan.id;
       setToast({
-        text: `Ώρα επιστροφής: αναχώρησε στις ${timeLabel(acceptedPlan.departure)} για το ${activeCampus.shortName}.`,
+        text: `Ώρα επιστροφής: αναχώρησε στις ${timeLabel(acceptedPlan.departure)} για το ${acceptedPlan.campusName}.`,
         map: true,
         reminder: true,
       });
     }
-  }, [acceptedPlan, elapsed, gapMinutes, profile.notifications, activeCampus.shortName]);
+  }, [acceptedPlan, activeElapsed, profile.notifications]);
 
   // 1. Φόρτωση χώρων OSM + προβλέψεων CART για όλους τους χώρους της επιλεγμένης σχολής
   useEffect(() => {
@@ -169,8 +176,8 @@ export default function App() {
     (async () => {
       try {
         const data = await fetchPlaces(profile.university, controller.signal);
+        if (controller.signal.aborted) return;
         setPlacesPayload(data);
-        setBackendOnline(true);
 
         const crowdEntries = await Promise.all(
           (data.places ?? []).map(async p => {
@@ -186,10 +193,13 @@ export default function App() {
             return [p.place_id, pred];
           }),
         );
+        if (controller.signal.aborted) return;
         setCrowdByPlaceId(Object.fromEntries(crowdEntries));
+        report('places', true);
       } catch (err) {
-        if (err.name === 'AbortError') return;
-        setBackendOnline(false);
+        if (controller.signal.aborted || err.name === 'AbortError') return;
+        setCrowdByPlaceId({});
+        report('places', false);
       }
     })();
     return () => controller.abort();
@@ -199,6 +209,7 @@ export default function App() {
     baseTiming.hour_of_day,
     baseTiming.is_exam_period,
     retryTick,
+    report,
   ]);
 
   // 2. Φόρτωση Φοιτητικής Persona (K-Means)
@@ -207,12 +218,14 @@ export default function App() {
     setPersonaLoading(true);
     fetchPersona(profile, controller.signal)
       .then(data => {
+        if (controller.signal.aborted) return;
         setPersona(data);
-        setBackendOnline(true);
+        report('persona', true);
       })
       .catch(err => {
-        if (err.name === 'AbortError') return;
-        setBackendOnline(false);
+        if (controller.signal.aborted || err.name === 'AbortError') return;
+        setPersona(null);
+        report('persona', false);
       })
       .finally(() => {
         if (!controller.signal.aborted) setPersonaLoading(false);
@@ -233,64 +246,54 @@ export default function App() {
     profile.pref_food,
     profile.pref_relax,
     retryTick,
+    report,
   ]);
 
   // 3. Φόρτωση Προτάσεων Πλάνων (CART + k-NN)
   const sessionBudgetEur = budgetOptions.find(b => b.id === budget)?.max ?? 8;
 
+  const payload = useMemo(() => buildRecommendationPayload({
+    profile,
+    timing: baseTiming,
+    gapMinutes: Math.max(30, remaining),
+    sessionBudgetEur,
+    mood,
+    energy: energyBand,
+    hasFood,
+    avoidCrowds,
+    categoryOnly,
+    skippedIds,
+    topN: 20,
+  }), [profile, baseTiming, remaining, sessionBudgetEur, mood, energyBand, hasFood, avoidCrowds, categoryOnly, skippedIds]);
+
   useEffect(() => {
     if (remaining < 10) {
       setRawRecommendations([]);
+      setLoadingPlans(false);
       return undefined;
     }
     const controller = new AbortController();
     setLoadingPlans(true);
-    const payload = buildRecommendationPayload({
-      profile,
-      timing: baseTiming,
-      gapMinutes: Math.max(30, remaining),
-      sessionBudgetEur,
-      mood,
-      energy: energyBand,
-      hasFood,
-      avoidCrowds,
-      categoryOnly,
-      skippedIds,
-      topN: 20,
-    });
-
     fetchRecommendations(payload, controller.signal)
       .then(res => {
+        if (controller.signal.aborted) return;
         const feasible = (res.recommendations ?? []).filter(r => r.plan_duration_min <= remaining);
         setRawRecommendations(feasible);
-        setBackendOnline(true);
+        report('plans', true);
       })
       .catch(err => {
-        if (err.name === 'AbortError') return;
-        setBackendOnline(false);
+        if (controller.signal.aborted || err.name === 'AbortError') return;
+        setRawRecommendations([]);
+        report('plans', false);
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoadingPlans(false);
       });
 
     return () => controller.abort();
-  }, [
-    profile,
-    baseTiming.day_of_week,
-    baseTiming.hour_of_day,
-    baseTiming.is_exam_period,
-    remaining,
-    sessionBudgetEur,
-    mood,
-    energyBand,
-    hasFood,
-    avoidCrowds,
-    categoryOnly,
-    skippedIds,
-    retryTick,
-  ]);
+  }, [payload, remaining, retryTick, report]);
 
-  const { places: uiPlaces, campusPos } = useMemo(
+  const { places: uiPlaces, campus } = useMemo(
     () => adaptPlacesForUi(placesPayload, crowdByPlaceId),
     [placesPayload, crowdByPlaceId],
   );
@@ -355,6 +358,13 @@ export default function App() {
     nextRaw => {
       const next = normalizeProfile(nextRaw);
       const prev = profile;
+      if (next.university !== prev.university) {
+        setPlacesPayload(null);
+        setCrowdByPlaceId({});
+        setRawRecommendations([]);
+        setChatPlan(null);
+        setMapPlan(null);
+      }
       setProfile(next);
       setSkippedIds([]);
       if (next.typical_budget_eur !== prev.typical_budget_eur) {
@@ -461,6 +471,11 @@ export default function App() {
     }
   };
 
+  const openChatPlan = plan => {
+    setChatPlan(plan);
+    navigate('chatPlan');
+  };
+
   const onMap = plan => {
     setMapPlan(plan ?? acceptedPlan);
     navigate('map');
@@ -471,9 +486,14 @@ export default function App() {
       setToast({ text: 'Το πλάνο δεν χωράει πια στο διαθέσιμο κενό. Διάλεξε ανανεωμένη πρόταση.' });
       return;
     }
-    setAcceptedPlan(plan);
+    const selected = {
+      ...plan, acceptedAt: Date.now(), campusName: activeCampus.shortName,
+      catalogue: { campus, places: uiPlaces },
+    };
+    setAcceptedPlan(selected);
     setAcceptedConditions(key);
-    setMapPlan(plan);
+    setMapPlan(selected);
+    if (tab === 'chatPlan') navigate('recommendations');
     reminderSent.current = null;
     setToast({
       text: `${acceptedPlan ? 'Το ενεργό πλάνο αντικαταστάθηκε: ' : 'Επιλέχθηκε: '}${plan.title}`,
@@ -495,10 +515,10 @@ export default function App() {
 
   const onShare = async plan => {
     const startStr = timeLabel(plan.startMinute ?? currentStartMinute);
-    const endStr = timeLabel((plan.startMinute ?? currentStartMinute) + gapMinutes);
+    const endStr = timeLabel((plan.startMinute ?? currentStartMinute) + plan.gapMinutes);
     const stopsStr = getPlanStopNames(plan).join(' → ');
     const costStr = plan.price === 0 ? 'Δωρεάν' : `~${plan.price}€`;
-    const text = `Έχω κενό ${startStr}–${endStr} στο ${activeCampus.shortName} — πάμε για «${plan.title}» (${stopsStr}, ${costStr}, επιστροφή ${timeLabel(plan.returnMinute)}); Πρόταση UniGap.`;
+    const text = `Έχω κενό ${startStr}–${endStr} στο ${plan.campusName ?? activeCampus.shortName} — πάμε για «${plan.title}» (${stopsStr}, ${costStr}, επιστροφή ${timeLabel(plan.returnMinute)}); Πρόταση UniGap.`;
     shareOrigin.current = document.activeElement;
     const result = await sharePlanMessage(navigator, plan.title, text);
     if (result === 'shared') setToast({ text: 'Το πλάνο κοινοποιήθηκε.' });
@@ -531,9 +551,13 @@ export default function App() {
     },
   };
 
+  const mapCampus = UNIVERSITIES.find(u => u.id === mapPlan?.university) ?? activeCampus;
+  const otherCampus = mapCampus.id !== activeCampus.id;
+
   const titles = {
+    chatPlan: ['Πλάνο από τον Βοηθό', activeCampus.name],
     recommendations: ['Τα πλάνα σου', `${activeCampus.shortName} · Προτάσεις προσαρμοσμένες στο κενό σου`],
-    map: ['Χάρτης περιοχής', `${activeCampus.name} · Κοντινά σημεία & διαδρομή`],
+    map: ['Χάρτης περιοχής', `${mapCampus.name} · Κοντινά σημεία & διαδρομή`],
     profile: ['Το προφίλ μου', 'Οι προτιμήσεις & το προφίλ διαλείμματός σου'],
   };
 
@@ -549,11 +573,13 @@ export default function App() {
           assistant={
             tab !== 'profile' ? (
               <ChatbotDemo
-                recommendations={recommendations}
-                onPlan={plan => {
-                  navigate('recommendations');
-                  requestAnimationFrame(() => document.getElementById(`plan-${plan.id}`)?.focus());
-                }}
+                key={profile.university}
+                payload={payload}
+                placesById={placesById}
+                campusName={activeCampus.shortName}
+                remaining={remaining}
+                startMinute={currentStartMinute}
+                onPlan={openChatPlan}
                 onMap={onMap}
               />
             ) : null
@@ -563,7 +589,7 @@ export default function App() {
         {!backendOnline && (
           <div className="backend-banner" role="alert">
             <span>
-              <strong>Η υπηρεσία προτάσεων δεν είναι διαθέσιμη αυτή τη στιγμή.</strong>{' '}
+              <strong>Δεν φορτώθηκαν όλα τα δεδομένα.</strong>{' '}
               Έλεγξε τη σύνδεση και δοκίμασε ξανά.
             </span>
             <button type="button" onClick={() => setRetryTick(t => t + 1)}>
@@ -602,6 +628,7 @@ export default function App() {
               onTimePreset={handleTimePreset}
               onTimeCustom={handleTimeCustom}
               acceptedPlan={acceptedPlan}
+              activeElapsed={activeElapsed}
               elapsed={elapsed}
               reminder={profile.notifications}
               onReminder={value => setProfile(p => ({ ...p, notifications: value }))}
@@ -635,17 +662,36 @@ export default function App() {
               onRetryBackend={() => setRetryTick(t => t + 1)}
               {...actions}
             />
+          ) : tab === 'chatPlan' && chatPlan ? (
+            <section className="chat-plan space-y-3">
+              <div className="flex flex-wrap gap-2">
+                <button className="chip" onClick={() => navigate('recommendations')}>Όλα τα πλάνα</button>
+                <button className="primary" onClick={() => onMap(chatPlan)}>Δείξε στον Χάρτη</button>
+              </div>
+              <p className="muted">
+                {activeCampus.shortName} · {timeLabel(chatPlan.startMinute)} · {chatPlan.gapMinutes}′ ·
+                έως {chatPlan.chatContext.session_budget_eur} €. Η αποδοχή ξεκινά αυτό το πλάνο και κρατά τα φίλτρα σου.
+              </p>
+              <PlanCard plan={chatPlan} rank={0} active={false} {...actions}
+                onSkip={id => { actions.onSkip(id); navigate('recommendations'); }} />
+            </section>
           ) : tab === 'map' ? (
-            <MapView
-              university={profile.university}
-              places={uiPlaces}
-              campusPos={campusPos}
-              maxWalking={profile.max_walk_min}
-              plan={mapPlan ?? acceptedPlan}
-              acceptedPlan={acceptedPlan}
-              recommendations={recommendations}
-              onAccept={onAccept}
-            />
+            <React.Suspense fallback={<p role="status">Φόρτωση χάρτη…</p>}>
+              <MapView
+                key={mapPlan?.id ?? profile.university}
+                university={mapCampus.id}
+                places={otherCampus ? mapPlan.catalogue.places : uiPlaces}
+                campus={otherCampus ? mapPlan.catalogue.campus : campus}
+                maxWalking={profile.max_walk_min}
+                plan={mapPlan}
+                acceptedPlan={acceptedPlan}
+                recommendations={otherCampus ? [] : recommendations}
+                onAccept={onAccept}
+                onOpenPlan={openChatPlan}
+                onShowActive={() => onMap(acceptedPlan)}
+                onClear={() => setMapPlan(null)}
+              />
+            </React.Suspense>
           ) : (
             <Profile
               dark={dark}
@@ -665,9 +711,9 @@ export default function App() {
         </main>
 
         <BottomNav
-          active={tab}
+          active={tab === 'chatPlan' ? 'recommendations' : tab}
           onChange={next => {
-            if (next === 'map') setMapPlan(acceptedPlan);
+            if (next === 'map') setMapPlan(acceptedPlan?.university === profile.university ? acceptedPlan : null);
             navigate(next);
           }}
         />

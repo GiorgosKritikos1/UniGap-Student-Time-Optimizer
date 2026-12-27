@@ -333,31 +333,13 @@ export function buildRecommendationPayload({
   };
 }
 
-/** Προβάλλει τις πραγματικές συντεταγμένες (lat, lon) μιας σχολής σε ποσοστά x/y (10..90%) για συμβατότητα χάρτη. */
 export function adaptPlacesForUi(placesResponse, crowdByPlaceId = {}) {
   const rawPlaces = placesResponse?.places ?? [];
   const campuses = placesResponse?.universities ?? {};
   const campus = Object.values(campuses)[0] ?? null;
 
-  const allLats = [...rawPlaces.map(p => p.lat), ...(campus ? [campus.lat] : [])];
-  const allLons = [...rawPlaces.map(p => p.lon), ...(campus ? [campus.lon] : [])];
-  const minLat = Math.min(...allLats, 37.94);
-  const maxLat = Math.max(...allLats, 38.0);
-  const minLon = Math.min(...allLons, 23.64);
-  const maxLon = Math.max(...allLons, 23.74);
-  const latSpan = Math.max(0.004, maxLat - minLat);
-  const lonSpan = Math.max(0.004, maxLon - minLon);
-
-  const project = (lat, lon) => ({
-    x: Math.round(12 + ((lon - minLon) / lonSpan) * 76),
-    y: Math.round(12 + ((maxLat - lat) / latSpan) * 76),
-  });
-
-  const campusPos = campus ? project(campus.lat, campus.lon) : { x: 48, y: 48 };
-
   const places = rawPlaces.map(p => {
     const meta = PLACE_TYPE_META[p.place_type] ?? PLACE_TYPE_META.cafe;
-    const pos = project(p.lat, p.lon);
     const crowdInfo = crowdByPlaceId[p.place_id];
     const estCost =
       p.place_type === 'library' || p.place_type === 'park'
@@ -379,18 +361,16 @@ export function adaptPlacesForUi(placesResponse, crowdByPlaceId = {}) {
       walking: p.walk_from_campus_min,
       quiet: p.place_type === 'library',
       hasWifi: p.internet_access === 'wlan',
-      crowd: crowdInfo?.crowd_level ?? 'low',
-      waitMinutes: crowdInfo?.wait_minutes ?? 0,
+      crowd: crowdInfo?.crowd_level,
+      waitMinutes: crowdInfo?.wait_minutes,
       address: p.address || 'Κοντά στη σχολή',
       hours: p.opening_hours || 'Δεν αναφέρεται ωράριο',
       priceRange: estCost,
       description: `${meta.label}${p.internet_access === 'wlan' ? ' · Wi-Fi' : ''} · ${p.straight_distance_m}μ. από τη σχολή.`,
-      x: pos.x,
-      y: pos.y,
     };
   });
 
-  return { places, campus, campusPos };
+  return { places, campus };
 }
 
 /** Μετασχηματίζει ένα Recommendation του FastAPI σε αντικείμενο έτοιμο για PlanCard, Dashboard & MapView. */
@@ -424,8 +404,6 @@ export function adaptRecommendationForUi(rec, { placesById = {}, campusName = '�
     name: s.name,
     crowd: s.crowd_level,
     waitMinutes: s.wait_minutes,
-    x: 50,
-    y: 50,
   });
 
   const taglineParts = [catMeta.label];
@@ -551,4 +529,22 @@ export function postChatMessage(payload, signal) {
     body: JSON.stringify(payload),
     signal,
   });
+}
+
+// Resolve the action against the actual chat response. The plans tab may use
+// different filters and the chat result does not have to appear in its list.
+export function chatPlanForAction(reply, action, { placesById, campusName, startMinute, message }) {
+  const rec = reply.recommendations.find(r => r.plan_id === action.plan_id);
+  const context = reply.context;
+  if (!rec || rec.university !== context.university) return null;
+  const clock = message.match(/\b(\d{1,2}):([0-5]\d)\b/);
+  const explicitHour = clock || /(?:στις|stis)\s+\d/i.test(message);
+  const start = explicitHour || Math.floor(startMinute / 60) !== context.hour_of_day
+    ? context.hour_of_day * 60 + Number(clock?.[2] ?? 0) : startMinute;
+  return {
+    ...adaptRecommendationForUi(rec, {
+      placesById, campusName, startMinute: start, gapMinutes: context.gap_duration_min,
+    }),
+    chatContext: context,
+  };
 }
