@@ -47,7 +47,7 @@ export function AppHeader({ title, subtitle, dark, onToggle, back, onBack, assis
         </div>
         <div className="flex items-center gap-2">
           <span className={`rounded-full border px-2.5 py-1 text-[10px] font-extrabold tracking-wide ${badgeClasses}`}>
-            {backendOnline ? 'Ζωντανά' : 'Εκτός σύνδεσης'}
+            {backendOnline ? 'Online' : 'Εκτός σύνδεσης'}
           </span>
           {assistant}<ThemeButton dark={dark} onToggle={onToggle} />
         </div>
