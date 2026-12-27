@@ -4,6 +4,7 @@ import { DAY_NAMES_EL, TIME_PRESETS, UNIVERSITIES, energyBandMeta } from '../api
 import { timeLabel } from '../mockData.js';
 import PlanControls, { GapControls } from '../components/PlanControls.jsx';
 import { PlanActions, getPlanStopNames } from '../components/PlanCard.jsx';
+import ScheduleEditor from '../components/ScheduleEditor.jsx';
 import { Toggle } from '../components/UI.jsx';
 
 function greetingForHour(hour) {
@@ -26,6 +27,11 @@ export default function Dashboard({
   onReminder,
   energyPercent = 65,
   onEnergyChange,
+  courses = [],
+  onCoursesChange,
+  onResetSchedule,
+  onSelectGap,
+  onToast,
   onGenerate,
   recommendationsCount = 0,
   loadingPlans = false,
@@ -259,23 +265,17 @@ export default function Dashboard({
         </button>
       </div>
 
-      <details className="surface schedule">
-        <summary>Το πρόγραμμά σου · {DAY_NAMES_EL[timing.day_of_week]} ({activeCampus.shortName})</summary>
-        <ol className="timeline">
-          <li>
-            <time>{timeLabel(Math.max(480, startMinute - 120))}–{timeLabel(startMinute)}</time>
-            <span>Προηγούμενη διάλεξη · {activeCampus.shortName}</span>
-          </li>
-          <li>
-            <time>{timeLabel(startMinute)}–{timeLabel(startMinute + gapMinutes)}</time>
-            <span>Ελεύθερο κενό · {gapMinutes}′ για αξιοποίηση</span>
-          </li>
-          <li>
-            <time>{timeLabel(startMinute + gapMinutes)}</time>
-            <span>Επόμενο μάθημα · επιστροφή στο {activeCampus.shortName}</span>
-          </li>
-        </ol>
-      </details>
+      <ScheduleEditor
+        campus={activeCampus}
+        courses={courses}
+        onCoursesChange={onCoursesChange}
+        onResetSchedule={onResetSchedule}
+        timing={timing}
+        gapMinutes={gapMinutes}
+        onSelectGap={onSelectGap}
+        onOpenPlans={onGenerate}
+        onToast={onToast}
+      />
 
       <p className="muted scenario-note">
         Οι προτάσεις προσαρμόζονται αυτόματα στη σχολή σου ({activeCampus.shortName}), στον διαθέσιμο χρόνο, στην εκτιμώμενη κίνηση της ώρας και στις προτιμήσεις σου.

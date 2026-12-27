@@ -15,6 +15,7 @@ import {
   normalizeProfile,
   resolveTimingState,
 } from './api.js';
+import { DEFAULT_SCHEDULES_BY_UNI, normalizeStoredSchedules } from './schedule.js';
 import { budgetOptions, timeLabel } from './mockData.js';
 import { sharePlanMessage } from './sharing.js';
 import { sessionStatus, conditionsKey } from './planSession.js';
@@ -52,6 +53,9 @@ export default function App() {
   const [dark, setDark] = useState(readTheme);
   const [profile, setProfile] = useState(() =>
     normalizeProfile(readStorage('unigap-profile-v3', readStorage('unigap-preferences', {}))),
+  );
+  const [schedulesByUni, setSchedulesByUni] = useState(() =>
+    normalizeStoredSchedules(readStorage('unigap-schedules-v3', null)),
   );
   const [mood, setMood] = useState('study');
   const [budget, setBudget] = useState(() => budgetIndexForEur(profile.typical_budget_eur));
@@ -115,6 +119,12 @@ export default function App() {
       localStorage.setItem('unigap-profile-v3', JSON.stringify(profile));
     } catch {}
   }, [profile]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('unigap-schedules-v3', JSON.stringify(schedulesByUni));
+    } catch {}
+  }, [schedulesByUni]);
 
   useEffect(() => {
     if (!toast || toast.reminder) return;
@@ -361,6 +371,52 @@ export default function App() {
     handleProfileChange({ ...profile, university: uniId });
   };
 
+  const activeCourses = useMemo(
+    () => schedulesByUni[profile.university] ?? DEFAULT_SCHEDULES_BY_UNI.aueb,
+    [schedulesByUni, profile.university],
+  );
+
+  const handleCoursesChange = useCallback(
+    nextCourses => {
+      setSchedulesByUni(prev => ({
+        ...prev,
+        [profile.university]: nextCourses,
+      }));
+    },
+    [profile.university],
+  );
+
+  const handleResetSchedule = useCallback(() => {
+    const fresh = (DEFAULT_SCHEDULES_BY_UNI[profile.university] ?? DEFAULT_SCHEDULES_BY_UNI.aueb).map(c => ({
+      ...c,
+    }));
+    setSchedulesByUni(prev => ({
+      ...prev,
+      [profile.university]: fresh,
+    }));
+    setToast({ text: 'Το ωρολόγιο πρόγραμμα επανήλθε στις προεπιλογές της σχολής.' });
+  }, [profile.university]);
+
+  const handleSelectScheduleGap = gapItem => {
+    const clampedHour = Math.min(21, Math.max(8, Math.floor(gapItem.startMin / 60)));
+    const minute = gapItem.startMin >= 8 * 60 && gapItem.startMin < 22 * 60 ? gapItem.startMin % 60 : 0;
+    setTimeSim(prev => ({
+      ...prev,
+      mode: 'custom',
+      day_of_week: gapItem.day,
+      hour_of_day: clampedHour,
+      minute,
+      is_exam_period: baseTiming.is_exam_period,
+    }));
+    setGapMinutes(gapItem.recommendedGapMin);
+    setEpoch(Date.now());
+    setNow(Date.now());
+    setSkippedIds([]);
+    setToast({
+      text: `Επιλέχθηκε το κενό ${timeLabel(gapItem.startMin)}–${timeLabel(gapItem.endMin)} (${gapItem.recommendedGapMin}′).`,
+    });
+  };
+
   const handleTimePreset = presetId => {
     const found = TIME_PRESETS.find(p => p.id === presetId);
     if (!found) return;
@@ -551,6 +607,11 @@ export default function App() {
               onReminder={value => setProfile(p => ({ ...p, notifications: value }))}
               energyPercent={energyPercent}
               onEnergyChange={handleEnergyChange}
+              courses={activeCourses}
+              onCoursesChange={handleCoursesChange}
+              onResetSchedule={handleResetSchedule}
+              onSelectGap={handleSelectScheduleGap}
+              onToast={msg => setToast({ text: msg })}
               onGenerate={() => navigate('recommendations')}
               recommendationsCount={recommendations.length}
               loadingPlans={loadingPlans}

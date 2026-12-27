@@ -229,6 +229,123 @@ summary { font-weight:750; cursor:pointer; padding:9px 0; color:var(--green); }
 .score-factors { list-style:none; padding:0; font-size:11px; }
 .score-factors li { padding:4px 0; }
 .score-factors strong { display:inline-block; min-width:68px; color:var(--green); }
+
+/* Διαδραστικό Ωρολόγιο Πρόγραμμα με Κάρτες (border-radius) */
+.schedule summary::-webkit-details-marker { display:none; }
+.schedule summary { list-style:none; padding:2px 0; }
+.schedule-day-strip { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
+.schedule-day-pill {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:1px;
+  min-height:42px;
+  padding:4px 2px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background:var(--soft);
+  color:var(--ink);
+  font-size:11px;
+  font-weight:800;
+}
+.schedule-day-pill small { font-size:9px; opacity:.75; font-weight:700; }
+.schedule-day-pill[aria-pressed=true] { background:#08795a; border-color:var(--green); color:white; }
+.schedule-day-pill[aria-pressed=true] small { opacity:.95; }
+.schedule-card {
+  border-radius:16px;
+  padding:12px 14px;
+  border:1px solid var(--border);
+  background:var(--panel);
+}
+.schedule-course-card {
+  border-left:4px solid #2b6cb0;
+}
+.dark .schedule-course-card {
+  border-left-color:#7fb5f5;
+}
+.schedule-gap-card {
+  background:linear-gradient(125deg,#e8f8ee,#f4fcf7);
+  border:1.5px solid #8bd4ae;
+}
+.dark .schedule-gap-card {
+  background:linear-gradient(125deg,#1b3d2d,#1e352a);
+  border-color:#3f7d5d;
+}
+.schedule-gap-card.active-gap {
+  border:2px solid var(--green);
+  box-shadow:0 0 0 3px #1591661a;
+}
+.schedule-status-card {
+  border-style:dashed;
+  background:var(--soft);
+  padding:10px 13px;
+}
+.schedule-paused-card {
+  border-radius:14px;
+  border-style:dashed;
+  background:var(--soft);
+  padding:9px 12px;
+}
+.schedule-form-card {
+  border:1.5px solid var(--green);
+  background:var(--soft);
+}
+.schedule-time-badge {
+  display:inline-flex;
+  align-items:center;
+  border-radius:8px;
+  padding:2px 8px;
+  font-size:11px;
+  font-weight:850;
+  background:#e9f1fb;
+  color:#1e4e82;
+}
+.dark .schedule-time-badge {
+  background:#243b53;
+  color:#bdd9ff;
+}
+.schedule-time-badge.gap-badge {
+  background:#08795a;
+  color:white;
+}
+.schedule-icon-btn {
+  display:inline-grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:var(--soft);
+  color:var(--ink);
+}
+.schedule-icon-btn:hover { border-color:var(--green); }
+.schedule-icon-btn.danger:hover { background:#fdebe6; border-color:#e08b76; color:#9b2c16; }
+.dark .schedule-icon-btn.danger:hover { background:#48261f; border-color:#984e3e; color:#ffc4b5; }
+.schedule-subtle-btn {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  min-height:30px;
+  padding:4px 8px;
+  border-radius:10px;
+  border:1px solid transparent;
+  color:var(--muted);
+  font-size:10px;
+  font-weight:800;
+}
+.schedule-subtle-btn:hover { background:var(--soft); border-color:var(--border); color:var(--ink); }
+.schedule-input {
+  width:100%;
+  min-height:36px;
+  padding:6px 10px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:var(--panel);
+  color:var(--ink);
+  font-size:12px;
+  font-weight:600;
+}
 .assistant-launcher { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; background:#08795a; color:white; flex-shrink:0; }
 .chat-demo-dialog.surface { padding:20px; color:var(--ink); background:var(--panel); }
 .chat-answer { margin-top:18px; padding:14px; border-radius:16px; background:var(--soft); font-size:13px; line-height:1.7; }
