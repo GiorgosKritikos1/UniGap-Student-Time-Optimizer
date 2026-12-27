@@ -58,11 +58,11 @@ export default function PlanCard({ plan, rank, active, ...actions }) {
         <span className="plan-icon" aria-hidden="true">{plan.icon}</span>
         <div className="min-w-0">
           <span className="eyebrow">
-            {active ? '✓ Επιλεγμένο πλάνο' : rank === 0 && plan.score >= 60 ? 'Κορυφαία πρόταση ML' : 'Πρόταση k-NN'}
+            {active ? '✓ Επιλεγμένο πλάνο' : rank === 0 && plan.score >= 60 ? 'Κορυφαία επιλογή για σένα' : 'Πρόταση για το κενό σου'}
           </span>
           <h2>{plan.title}</h2>
         </div>
-        <strong className="score" title={`k-NN Match Score: ${plan.matchScoreExact ?? plan.score}%`}>
+        <strong className="score" title={`Βαθμός ταιριάσματος με τις προτιμήσεις σου: ${plan.score}%`}>
           {plan.score}%<small>ταίριασμα</small>
         </strong>
       </div>
@@ -96,7 +96,7 @@ export default function PlanCard({ plan, rank, active, ...actions }) {
         </div>
 
         <p className="time-summary">
-          {plan.travelMinutes}′ περπάτημα πήγαινε–έλα + {plan.waiting}′ αναμονή (CART) + {plan.stay}′ παραμονή ={' '}
+          {plan.travelMinutes}′ περπάτημα πήγαινε–έλα + {plan.waiting}′ εκτιμώμενη αναμονή + {plan.stay}′ παραμονή ={' '}
           <strong>{plan.duration}′ / {plan.gapMinutes}′</strong>
         </p>
 
@@ -122,31 +122,31 @@ export default function PlanCard({ plan, rank, active, ...actions }) {
         </details>
 
         <details>
-          <summary>Γιατί σου ταιριάζει; (ML Εξήγηση)</summary>
-          {plan.explanation && (
+          <summary>Γιατί σου ταιριάζει;</summary>
+          {(plan.userExplanation || plan.explanation) && (
             <p className="mt-1 flex items-start gap-1.5 rounded-xl bg-[#edf7ef] p-2.5 text-[11px] font-semibold leading-relaxed text-[#1c4b37] dark:bg-[#233f31] dark:text-[#cbeed7]">
               <Sparkles size={14} className="mt-0.5 shrink-0 text-[#08795a] dark:text-[#8be0b0]" />
-              <span>{plan.explanation}</span>
+              <span>{plan.userExplanation || plan.explanation}</span>
             </p>
           )}
           <ul className="score-factors mt-2">
             <li>
-              <strong>k-NN</strong> Σταθμισμένη αποδοχή <b>{plan.matchScoreExact ?? plan.score}%</b> με βάση παρόμοιους φοιτητές & κενό
+              <strong>Ταίριασμα</strong> Το προτιμούν φοιτητές με παρόμοιες συνήθειες & διαθέσιμο χρόνο (<b>{plan.score}%</b> συμβατότητα)
             </li>
             <li>
-              <strong>CART</strong> Συνωστισμός: <b>{crowdLabels[plan.maxCrowd] ?? plan.maxCrowd}</b> ({plan.waiting}′ συνολική αναμονή)
+              <strong>Κίνηση</strong> Αναμένεται <b>{(crowdLabels[plan.maxCrowd] ?? plan.maxCrowd).toLowerCase()}</b> κίνηση ({plan.waiting === 0 ? 'χωρίς αναμονή' : `~${plan.waiting}′ αναμονή συνολικά`})
             </li>
             <li>
-              <strong>Χρόνος</strong> Βασική διαδρομή {plan.base_duration_min ?? (plan.travelMinutes + plan.stay)}′ · περισσεύουν <b>{plan.buffer}′</b>
+              <strong>Χρόνος</strong> Διαδρομή & παραμονή {plan.base_duration_min ?? (plan.travelMinutes + plan.stay)}′ · περισσεύουν <b>{plan.buffer}′</b> πριν το μάθημα
             </li>
             <li>
-              <strong>Έξοδα</strong> {plan.price === 0 ? 'Δωρεάν επιλογή (0€)' : `Εκτιμώμενο κόστος ~${plan.price}€`}
+              <strong>Κόστος</strong> {plan.price === 0 ? 'Δωρεάν επιλογή (0€)' : `Περίπου ${plan.price}€, εντός του ορίου σου`}
               {plan.requires_food_from_home ? ' (με φαγητό από το σπίτι)' : ''}
             </li>
           </ul>
           {plan.waiting >= 8 && (
             <p className="warning">
-              Το CART προβλέπει αυξημένη αναμονή ({plan.waiting}′) αυτή την ώρα — έλεγξε το περιθώριο επιστροφής.
+              Αναμένεται αυξημένη κίνηση (~{plan.waiting}′ αναμονή) αυτή την ώρα — έλεγξε το περιθώριο επιστροφής.
             </p>
           )}
         </details>

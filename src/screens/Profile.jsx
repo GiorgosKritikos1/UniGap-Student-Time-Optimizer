@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  AlertTriangle, Bell, Check, Compass, Footprints, GraduationCap,
+  Bell, Check, Compass, Footprints, GraduationCap,
   Laptop, Moon, RotateCcw, ShieldCheck, Sparkles, Sun, Trees, Users, Utensils, Wallet,
 } from 'lucide-react';
 import { UNIVERSITIES } from '../api.js';
@@ -50,7 +50,7 @@ function ScaleRow({ label, hint, value, onChange }) {
   );
 }
 
-export default function Profile({ dark, onTheme, profile, persona, personaLoading, backendOnline, onProfileChange, onReset }) {
+export default function Profile({ dark, onTheme, profile, persona, personaLoading, backendOnline, onRetryBackend, onProfileChange, onReset }) {
   const setField = (key, val) => onProfileChange({ ...profile, [key]: val });
   const activeCampus = UNIVERSITIES.find(u => u.id === profile.university) ?? UNIVERSITIES[0];
 
@@ -73,15 +73,15 @@ export default function Profile({ dark, onTheme, profile, persona, personaLoadin
               </p>
             </div>
             <span className="rounded-full bg-[#e8f9e9] px-2.5 py-1.5 text-[10px] font-bold text-[#0c855b] dark:bg-[#30553d] dark:text-[#b5e6bd]">
-              ✨ {persona ? persona.name_el : 'Φοιτητικό Προφίλ ML'}
+              ✨ {persona ? persona.name_el : 'Το προφίλ μου'}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Κάρτα K-Means Persona */}
+      {/* Κάρτα Προφίλ Διαλείμματος */}
       <section aria-live="polite">
-        <SectionTitle eyebrow="K-MEANS CLUSTERING" title="Η Φοιτητική σου Persona" />
+        <SectionTitle eyebrow="ΤΟ ΣΤΥΛ ΔΙΑΛΕΙΜΜΑΤΟΣ ΣΟΥ" title="Ο τύπος φοιτητή σου" />
         <div className="rounded-[24px] border border-[#cde5d5] bg-[linear-gradient(135deg,#f3fbf5,#ffffff)] p-4 dark:border-[#355a43] dark:bg-[linear-gradient(135deg,#1b3528,#1c3126)]">
           {persona ? (
             <>
@@ -92,7 +92,7 @@ export default function Profile({ dark, onTheme, profile, persona, personaLoadin
                   </div>
                   <div>
                     <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0c855b] dark:text-[#8fe0b5]">
-                      Ομάδα #{persona.cluster_id + 1} · K-Means (K = 5)
+                      Προφίλ διαλείμματος
                     </span>
                     <h3 className="text-[15px] font-black text-[#1a3428] dark:text-[#edfff2]">{persona.name_el}</h3>
                   </div>
@@ -104,9 +104,7 @@ export default function Profile({ dark, onTheme, profile, persona, personaLoadin
                       : 'bg-[#e3f6ea] text-[#117551] dark:bg-[#244c38] dark:text-[#a7e9be]'
                   }`}
                 >
-                  {persona.is_borderline
-                    ? `Οριακή ένταξη (d₂/d₁ = ${persona.distance_ratio.toFixed(2)})`
-                    : `Σαφής ένταξη (d₂/d₁ = ${persona.distance_ratio.toFixed(2)})`}
+                  {persona.is_borderline ? 'Συνδυαστικό προφίλ' : 'Ξεκάθαρο προφίλ'}
                 </span>
               </div>
 
@@ -116,8 +114,8 @@ export default function Profile({ dark, onTheme, profile, persona, personaLoadin
 
               {persona.is_borderline && (
                 <p className="mt-2 flex items-center gap-1.5 rounded-xl bg-[#fff4df] px-3 py-2 text-[11px] font-semibold text-[#7d4910] dark:bg-[#473822] dark:text-[#f5d598]">
-                  <AlertTriangle size={14} className="shrink-0" />
-                  <span>Βρίσκεσαι κοντά και στην ομάδα «{persona.second_name_el}».</span>
+                  <Compass size={14} className="shrink-0" />
+                  <span>Συνδυάζεις συνήθειες και από το προφίλ «{persona.second_name_el}».</span>
                 </p>
               )}
 
@@ -126,15 +124,22 @@ export default function Profile({ dark, onTheme, profile, persona, personaLoadin
               </div>
             </>
           ) : (
-            <div className="flex items-center gap-3 text-[12px] text-[#526c5d] dark:text-[#b0c9b9]">
-              <Compass size={18} className="shrink-0 text-[#08795a]" />
-              <span>
-                {personaLoading
-                  ? 'Υπολογισμός persona από το μοντέλο K-Means...'
-                  : backendOnline
-                    ? 'Άλλαξε μια προτίμηση για ανανέωση της persona σου.'
-                    : 'Εκκίνησε το FastAPI backend για να δεις ζωντανά την K-Means persona σου.'}
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-3 text-[12px] text-[#526c5d] dark:text-[#b0c9b9]">
+              <div className="flex items-center gap-3">
+                <Compass size={18} className="shrink-0 text-[#08795a]" />
+                <span>
+                  {personaLoading
+                    ? 'Ανανέωση του προφίλ διαλείμματός σου...'
+                    : backendOnline
+                      ? 'Άλλαξε μια προτίμηση για να ανανεωθεί το προφίλ σου.'
+                      : 'Το προφίλ διαλείμματός σου δεν είναι διαθέσιμο αυτή τη στιγμή.'}
+                </span>
+              </div>
+              {!backendOnline && onRetryBackend && (
+                <button type="button" className="text-action text-[11px]" onClick={onRetryBackend}>
+                  Δοκίμασε ξανά
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -151,7 +156,7 @@ export default function Profile({ dark, onTheme, profile, persona, personaLoadin
               </div>
               <div>
                 <h3 className="text-[12px] font-extrabold text-[#2c4838] dark:text-[#e7f7eb]">Πανεπιστήμιο</h3>
-                <p className="text-[10px] text-[#9aab9d] dark:text-[#94b09e]">Φιλτράρει τους πραγματικούς χώρους OpenStreetMap</p>
+                <p className="text-[10px] text-[#9aab9d] dark:text-[#94b09e]">Δείχνει προτάσεις και σημεία γύρω από τη σχολή σου</p>
               </div>
             </div>
             <div className="mt-2.5 grid grid-cols-2 gap-1.5">
@@ -196,7 +201,7 @@ export default function Profile({ dark, onTheme, profile, persona, personaLoadin
               </div>
               <div>
                 <h3 className="text-[12px] font-extrabold text-[#2c4838] dark:text-[#e7f7eb]">Τυπικό budget διαλείμματος</h3>
-                <p className="text-[10px] text-[#9aab9d] dark:text-[#94b09e]">Χρησιμοποιείται στα μοντέλα k-NN & K-Means</p>
+                <p className="text-[10px] text-[#9aab9d] dark:text-[#94b09e]">Προσαρμόζει τις προτάσεις στα συνήθη έξοδά σου</p>
               </div>
             </div>
             <div className="mt-2.5 grid grid-cols-4 gap-1.5" role="group" aria-label="Τυπικό budget">
@@ -427,7 +432,7 @@ export default function Profile({ dark, onTheme, profile, persona, personaLoadin
           <div>
             <h3 className="mt-1 text-[12px] font-extrabold text-[#2c4838] dark:text-[#e7f7eb]">Τα δεδομένα σου</h3>
             <p className="mt-1 text-[10px] leading-[1.7] text-[#92a598] dark:text-[#a3bda8]">
-              Οι προτιμήσεις αποθηκεύονται τοπικά στον browser και στέλνονται μόνο στον τοπικό FastAPI server σου (χωρίς IDs, GPS ή εξωτερικές υπηρεσίες τρίτων).
+              Οι προτιμήσεις σου αποθηκεύονται στη συσκευή σου και χρησιμοποιούνται μόνο για την εξατομίκευση των προτάσεών σου, χωρίς καταγραφή τοποθεσίας (GPS) ή κοινοποίηση σε τρίτους.
             </p>
           </div>
         </div>
@@ -445,7 +450,7 @@ export default function Profile({ dark, onTheme, profile, persona, personaLoadin
           unigap<span className="text-[#0b9870]">.</span>
         </p>
         <p className="mt-1 text-[10px] text-[#a2b4a7] dark:text-[#779782]">
-          V3 · ML-Powered (CART · k-NN · K-Means) · OpenStreetMap
+          Έκδοση 3 · Έξυπνος οδηγός διαλείμματος για φοιτητές
         </p>
       </div>
     </div>

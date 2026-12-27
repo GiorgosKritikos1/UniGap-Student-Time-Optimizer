@@ -109,7 +109,7 @@ export default function MapView({
       </section>
 
       <p className="muted">
-        Πραγματικά σημεία OpenStreetMap γύρω από το {activeCampus.shortName} (ο διαδραστικός χάρτης Leaflet ενσωματώνεται στο Βήμα 6).
+        Κοντινά σημεία γύρω από το {activeCampus.shortName} σε απόσταση έως {maxWalking}′ με τα πόδια.
       </p>
 
       {selected && (

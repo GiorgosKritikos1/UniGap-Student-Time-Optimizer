@@ -6,6 +6,8 @@ import {
   adaptPlacesForUi,
   adaptRecommendationForUi,
   buildRecommendationPayload,
+  clampEnergyPercent,
+  energyPercentToBand,
   fetchCrowdPrediction,
   fetchPersona,
   fetchPlaces,
@@ -55,7 +57,8 @@ export default function App() {
   const [budget, setBudget] = useState(() => budgetIndexForEur(profile.typical_budget_eur));
   const [gapMinutes, setGapMinutes] = useState(90);
   const [hasFood, setHasFood] = useState(() => Boolean(profile.brings_food_often));
-  const [energy, setEnergy] = useState('medium');
+  const [energyPercent, setEnergyPercent] = useState(65);
+  const energyBand = energyPercentToBand(energyPercent);
   const [avoidCrowds, setAvoidCrowds] = useState(false);
   const [categoryOnly, setCategoryOnly] = useState(false);
   const [skippedIds, setSkippedIds] = useState([]);
@@ -75,7 +78,6 @@ export default function App() {
   const [loadingPlans, setLoadingPlans] = useState(false);
   const [personaLoading, setPersonaLoading] = useState(false);
   const [backendOnline, setBackendOnline] = useState(true);
-  const [backendError, setBackendError] = useState('');
   const [retryTick, setRetryTick] = useState(0);
 
   const [acceptedPlan, setAcceptedPlan] = useState(null);
@@ -159,7 +161,6 @@ export default function App() {
         const data = await fetchPlaces(profile.university, controller.signal);
         setPlacesPayload(data);
         setBackendOnline(true);
-        setBackendError('');
 
         const crowdEntries = await Promise.all(
           (data.places ?? []).map(async p => {
@@ -179,7 +180,6 @@ export default function App() {
       } catch (err) {
         if (err.name === 'AbortError') return;
         setBackendOnline(false);
-        setBackendError(err.message || 'Αδυναμία σύνδεσης με το FastAPI backend.');
       }
     })();
     return () => controller.abort();
@@ -199,12 +199,10 @@ export default function App() {
       .then(data => {
         setPersona(data);
         setBackendOnline(true);
-        setBackendError('');
       })
       .catch(err => {
         if (err.name === 'AbortError') return;
         setBackendOnline(false);
-        setBackendError(err.message || 'Αδυναμία σύνδεσης με το FastAPI backend.');
       })
       .finally(() => {
         if (!controller.signal.aborted) setPersonaLoading(false);
@@ -243,7 +241,7 @@ export default function App() {
       gapMinutes: Math.max(30, remaining),
       sessionBudgetEur,
       mood,
-      energy,
+      energy: energyBand,
       hasFood,
       avoidCrowds,
       categoryOnly,
@@ -256,12 +254,10 @@ export default function App() {
         const feasible = (res.recommendations ?? []).filter(r => r.plan_duration_min <= remaining);
         setRawRecommendations(feasible);
         setBackendOnline(true);
-        setBackendError('');
       })
       .catch(err => {
         if (err.name === 'AbortError') return;
         setBackendOnline(false);
-        setBackendError(err.message || 'Αδυναμία σύνδεσης με το FastAPI backend.');
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoadingPlans(false);
@@ -276,7 +272,7 @@ export default function App() {
     remaining,
     sessionBudgetEur,
     mood,
-    energy,
+    energyBand,
     hasFood,
     avoidCrowds,
     categoryOnly,
@@ -314,7 +310,7 @@ export default function App() {
     budget,
     gapMinutes,
     hasFood,
-    energy,
+    energy: energyBand,
     avoidCrowds,
     categoryOnly,
     timing: baseTiming,
@@ -334,6 +330,15 @@ export default function App() {
   const change = setter => value => {
     setter(value);
     setSkippedIds([]);
+  };
+
+  const handleEnergyChange = nextValue => {
+    const clamped = clampEnergyPercent(nextValue);
+    const nextBand = energyPercentToBand(clamped);
+    setEnergyPercent(clamped);
+    if (nextBand !== energyBand) {
+      setSkippedIds([]);
+    }
   };
 
   const handleProfileChange = useCallback(
@@ -471,9 +476,9 @@ export default function App() {
   };
 
   const titles = {
-    recommendations: ['Τα πλάνα σου', `${activeCampus.shortName} · Κατάταξη ML (CART + k-NN)`],
-    map: ['Χάρτης περιοχής', `${activeCampus.name} · Σημεία OpenStreetMap`],
-    profile: ['Το προφίλ μου', 'Προτιμήσεις & K-Means Persona'],
+    recommendations: ['Τα πλάνα σου', `${activeCampus.shortName} · Προτάσεις προσαρμοσμένες στο κενό σου`],
+    map: ['Χάρτης περιοχής', `${activeCampus.name} · Κοντινά σημεία & διαδρομή`],
+    profile: ['Το προφίλ μου', 'Οι προτιμήσεις & το προφίλ διαλείμματός σου'],
   };
 
   return (
@@ -502,11 +507,11 @@ export default function App() {
         {!backendOnline && (
           <div className="backend-banner" role="alert">
             <span>
-              <strong>Το FastAPI ML Backend δεν ανταποκρίνεται</strong> ({backendError || '127.0.0.1:8000'}). Εκτέλεσε:{' '}
-              <code>python -m uvicorn backend.main:app --reload</code>
+              <strong>Η υπηρεσία προτάσεων δεν είναι διαθέσιμη αυτή τη στιγμή.</strong>{' '}
+              Έλεγξε τη σύνδεση και δοκίμασε ξανά.
             </span>
             <button type="button" onClick={() => setRetryTick(t => t + 1)}>
-              Επανασύνδεση
+              Δοκίμασε ξανά
             </button>
           </div>
         )}
@@ -544,8 +549,8 @@ export default function App() {
               elapsed={elapsed}
               reminder={profile.notifications}
               onReminder={value => setProfile(p => ({ ...p, notifications: value }))}
-              energy={energy}
-              onEnergy={change(setEnergy)}
+              energyPercent={energyPercent}
+              onEnergyChange={handleEnergyChange}
               onGenerate={() => navigate('recommendations')}
               recommendationsCount={recommendations.length}
               loadingPlans={loadingPlans}
@@ -588,6 +593,7 @@ export default function App() {
               persona={persona}
               personaLoading={personaLoading}
               backendOnline={backendOnline}
+              onRetryBackend={() => setRetryTick(t => t + 1)}
               onProfileChange={handleProfileChange}
               onReset={() => {
                 handleProfileChange({ ...DEFAULT_STUDENT_PROFILE });

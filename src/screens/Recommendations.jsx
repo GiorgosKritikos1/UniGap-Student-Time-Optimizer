@@ -35,14 +35,14 @@ export default function Recommendations({
           📍 <strong>{campus.shortName}</strong> · {DAY_NAMES_EL[timing.day_of_week]} {displayClock}
           {timing.is_exam_period ? ' · Εξεταστική' : ''}
         </span>
-        <span>Κατάταξη: k-NN (K = 13) + CART</span>
+        <span>Ταξινόμηση: Καλύτερο ταίριασμα</span>
       </div>
 
       <PlanControls {...controls} startMinute={timing.startMinute} compact />
 
       {!categoryOnly && recommendations.length > 0 && !recommendations.some(p => p.mood === controls.mood) && (
         <p className="warning">
-          Δεν βρέθηκε εφικτό πλάνο για αυτή τη διάθεση με τα τρέχοντα όρια. Παρακάτω εμφανίζονται οι πλησιέστερες εναλλακτικές από το k-NN.
+          Δεν βρέθηκε εφικτό πλάνο για αυτή τη διάθεση με τα τρέχοντα όρια. Παρακάτω εμφανίζονται οι πιο κοντινές εναλλακτικές προτάσεις για το κενό σου.
         </p>
       )}
 
@@ -51,7 +51,7 @@ export default function Recommendations({
           <span>
             Αποφυγή συνωστισμού
             <br />
-            <small>Κρατά μόνο πλάνα με χαμηλό προβλεπόμενο συνωστισμό (CART)</small>
+            <small>Κρατά μόνο μέρη που αναμένεται να είναι πιο άνετα αυτή την ώρα</small>
           </span>
           <Toggle label="Αποφυγή συνωστισμού" checked={avoidCrowds} onChange={onAvoid} />
         </div>
@@ -84,8 +84,8 @@ export default function Recommendations({
 
       {!backendOnline && !ordered.length ? (
         <EmptyState
-          title="Το ML Backend δεν είναι ενεργό"
-          description="Εκκίνησε τον τοπικό server FastAPI (uvicorn backend.main:app --reload) για να λάβεις ζωντανές προβλέψεις CART & k-NN."
+          title="Η υπηρεσία προτάσεων δεν είναι διαθέσιμη"
+          description="Δεν ήταν δυνατή η φόρτωση των προτάσεων αυτή τη στιγμή. Έλεγξε τη σύνδεση και δοκίμασε ξανά."
           action="Δοκίμασε ξανά"
           onAction={onRetryBackend}
         />

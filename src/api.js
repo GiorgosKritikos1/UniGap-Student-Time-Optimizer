@@ -44,13 +44,15 @@ export const DAY_NAMES_EL = [
 export const TIME_PRESETS = [
   {
     id: 'live',
-    label: 'Τώρα (Live)',
-    description: 'Πραγματική ημέρα & ώρα Αθήνας',
+    icon: '🕒',
+    label: 'Τώρα',
+    description: 'Τρέχουσα ημέρα & ώρα',
   },
   {
     id: 'peak',
-    label: 'Αιχμή 12:30',
-    description: 'Τετάρτη 12:30 · μεσημεριανή αιχμή',
+    icon: '☀️',
+    label: 'Μεσημέρι (12:30)',
+    description: 'Τετάρτη 12:30 · μεσημεριανή ώρα αιχμής',
     day_of_week: 2,
     hour_of_day: 12,
     minute: 30,
@@ -58,8 +60,9 @@ export const TIME_PRESETS = [
   },
   {
     id: 'afternoon',
-    label: 'Απόγευμα 16:30',
-    description: 'Τετάρτη 16:30 · πιο ήπια κίνηση',
+    icon: '🌇',
+    label: 'Απόγευμα (16:30)',
+    description: 'Τετάρτη 16:30 · πιο ήρεμη ώρα',
     day_of_week: 2,
     hour_of_day: 16,
     minute: 30,
@@ -67,8 +70,9 @@ export const TIME_PRESETS = [
   },
   {
     id: 'exam',
+    icon: '📚',
     label: 'Εξεταστική',
-    description: 'Τετάρτη 12:30 · αυξημένη ζήτηση βιβλιοθηκών',
+    description: 'Τετάρτη 12:30 · αυξημένη κίνηση σε βιβλιοθήκες',
     day_of_week: 2,
     hour_of_day: 12,
     minute: 30,
@@ -126,6 +130,75 @@ const PLAN_CATEGORY_META = {
 };
 
 export const ENERGY_TO_INT = { low: 1, medium: 2, high: 3 };
+
+/** Κανονικοποιεί τιμή ενέργειας (ποσοστό 0..100 ή 'low'|'medium'|'high') σε ακέραιο ποσοστό 0..100. */
+export function clampEnergyPercent(value) {
+  if (value === 'low') return 20;
+  if (value === 'medium') return 65;
+  if (value === 'high') return 90;
+  const num = Number(value);
+  if (!Number.isFinite(num)) return 65;
+  return Math.min(100, Math.max(0, Math.round(num)));
+}
+
+/** Αντιστοιχίζει ποσοστό ενέργειας (0..100) ή λεκτικό σε μία από τις 3 ζώνες ('low' | 'medium' | 'high'). */
+export function energyPercentToBand(value) {
+  if (value === 'low' || value === 'medium' || value === 'high') return value;
+  const pct = clampEnergyPercent(value);
+  if (pct <= 33) return 'low';
+  if (pct <= 66) return 'medium';
+  return 'high';
+}
+
+/** Επιστρέφει ομαλά μεταβαλλόμενο χρώμα HSL από πράσινο (100%) -> κίτρινο/πορτοκαλί (50%) -> κόκκινο (0%). */
+export function energyBarColor(percent) {
+  const pct = clampEnergyPercent(percent);
+  if (pct <= 50) {
+    const hue = Math.round((pct / 50) * 45);
+    return `hsl(${hue}, 84%, 48%)`;
+  }
+  const hue = Math.round(45 + ((pct - 50) / 50) * 100);
+  return `hsl(${hue}, 74%, 41%)`;
+}
+
+/** Πλήρη μεταδεδομένα εμφάνισης για την μπάρα ενέργειας του χρήστη. */
+export function energyBandMeta(value) {
+  const percent = clampEnergyPercent(value);
+  const band = energyPercentToBand(percent);
+  const color = energyBarColor(percent);
+  const startColor = energyBarColor(Math.max(0, percent - 18));
+  if (band === 'low') {
+    return {
+      percent,
+      band,
+      levelInt: 1,
+      label: 'Χαμηλή',
+      hint: 'Προτεραιότητα σε ξεκούραστες & κοντινές επιλογές',
+      color,
+      startColor,
+    };
+  }
+  if (band === 'medium') {
+    return {
+      percent,
+      band,
+      levelInt: 2,
+      label: 'Κανονική',
+      hint: 'Ισορροπημένο διάλειμμα χωρίς βιασύνη',
+      color,
+      startColor,
+    };
+  }
+  return {
+    percent,
+    band,
+    levelInt: 3,
+    label: 'Υψηλή',
+    hint: 'Όρεξη για περπάτημα, διάβασμα ή βόλτα',
+    color,
+    startColor,
+  };
+}
 
 /** Μετατρέπει αποθηκευμένο προφίλ (ακόμη και από V2 localStorage) σε έγκυρο προφίλ V3. */
 export function normalizeProfile(raw = {}) {
@@ -250,7 +323,7 @@ export function buildRecommendationPayload({
     gap_duration_min: Math.min(180, Math.max(30, Math.round(gapMinutes))),
     session_budget_eur: Math.min(15, Math.max(0, Number(sessionBudgetEur))),
     mood,
-    energy_level: ENERGY_TO_INT[energy] ?? 2,
+    energy_level: ENERGY_TO_INT[energyPercentToBand(energy)] ?? 2,
     has_food_from_home: hasFood ? 1 : 0,
     avoid_crowds: Boolean(avoidCrowds),
     quiet_only: Boolean(profile.quiet_only),
@@ -308,8 +381,8 @@ export function adaptPlacesForUi(placesResponse, crowdByPlaceId = {}) {
       hasWifi: p.internet_access === 'wlan',
       crowd: crowdInfo?.crowd_level ?? 'low',
       waitMinutes: crowdInfo?.wait_minutes ?? 0,
-      address: p.address || 'Καταχωρισμένο σημείο OpenStreetMap',
-      hours: p.opening_hours || 'Δεν αναφέρεται ωράριο στο OSM',
+      address: p.address || 'Κοντά στη σχολή',
+      hours: p.opening_hours || 'Δεν αναφέρεται ωράριο',
       priceRange: estCost,
       description: `${meta.label}${p.internet_access === 'wlan' ? ' · Wi-Fi' : ''} · ${p.straight_distance_m}μ. από τη σχολή.`,
       x: pos.x,
@@ -336,7 +409,7 @@ export function adaptRecommendationForUi(rec, { placesById = {}, campusName = '�
     seenWait.add(stop.place_id);
     timeline.push({
       time: cursor,
-      label: `${stop.name} · ${stop.stay_min}′ παραμονή${waitHere > 0 ? ` + ${waitHere}′ αναμονή (CART)` : ''}`,
+      label: `${stop.name} · ${stop.stay_min}′ παραμονή${waitHere > 0 ? ` + ~${waitHere}′ αναμονή` : ''}`,
     });
     cursor += waitHere + stop.stay_min;
   });
@@ -361,6 +434,25 @@ export function adaptRecommendationForUi(rec, { placesById = {}, campusName = '�
   if (rec.requires_food_from_home) taglineParts.push('Φαγητό από το σπίτι');
   if (rec.stops.length > 1) taglineParts.push(`${rec.stops.length} στάσεις`);
 
+  const score = Math.min(100, Math.max(0, Math.round(rec.match_score)));
+  const fitLead =
+    score >= 85
+      ? 'Ταιριάζει εξαιρετικά στις προτιμήσεις σου — φοιτητές με παρόμοιο πρόγραμμα και συνήθειες το επιλέγουν πολύ συχνά'
+      : score >= 60
+        ? 'Καλή επιλογή για το κενό σου με βάση τις προτιμήσεις και τον διαθέσιμο χρόνο σου'
+        : 'Εναλλακτική πρόταση που χωράει στα όρια χρόνου και εξόδων που όρισες';
+  const waitClause =
+    rec.wait_minutes === 0
+      ? 'χωρίς αναμονή'
+      : `με περίπου ${rec.wait_minutes}′ αναμονή`;
+  const bufferClause =
+    buffer >= 10
+      ? `και άνετο περιθώριο ${buffer}′ πριν το επόμενο μάθημα.`
+      : buffer >= 0
+        ? `και περιθώριο ${buffer}′ για την επιστροφή σου.`
+        : 'αλλά ο χρόνος επιστροφής είναι πλέον οριακός.';
+  const userExplanation = `${fitLead}, ${waitClause} ${bufferClause}`;
+
   return {
     ...rec,
     id: rec.plan_id,
@@ -384,8 +476,9 @@ export function adaptRecommendationForUi(rec, { placesById = {}, campusName = '�
     hasWifi: Boolean(rec.plan_has_wifi),
     maxCrowd: rec.crowd_level,
     highCrowd: rec.crowd_level === 'high',
-    score: Math.min(100, Math.max(0, Math.round(rec.match_score))),
+    score,
     matchScoreExact: rec.match_score,
+    userExplanation,
     timeline,
     stopPlaces,
     activities: rec.stops.map(s => ({

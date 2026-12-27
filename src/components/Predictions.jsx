@@ -18,8 +18,8 @@ export function CrowdDetails({ place, placeId }) {
   const wait = place?.waitMinutes ?? 0;
   return (
     <p className="muted mt-2">
-      Πρόβλεψη συνωστισμού (CART): <CrowdBadge place={place} placeId={placeId} />{' '}
-      · Εκτιμώμενη αναμονή: <strong>{wait}′</strong>
+      Εκτίμηση κίνησης αυτή την ώρα: <CrowdBadge place={place} placeId={placeId} />{' '}
+      · Αναμονή: <strong>{wait === 0 ? 'Ελάχιστη (0′)' : `~${wait}′`}</strong>
     </p>
   );
 }

@@ -6,6 +6,10 @@ import {
   adaptPlacesForUi,
   adaptRecommendationForUi,
   buildRecommendationPayload,
+  clampEnergyPercent,
+  energyBandMeta,
+  energyBarColor,
+  energyPercentToBand,
   normalizeProfile,
   pickApiProfile,
   resolveTimingState,
@@ -138,6 +142,38 @@ test('adaptPlacesForUi and adaptRecommendationForUi build coherent timeline and 
   assert.equal(uiPlan.returnMinute, 783);
   assert.equal(uiPlan.departure, 781);
   assert.equal(sessionStatus(uiPlan, 21, 60, true), 'reminder');
+  assert.equal(uiPlan.userExplanation.includes('CART'), false);
+  assert.equal(uiPlan.userExplanation.includes('k-NN'), false);
+  assert.equal(uiPlan.timeline[1].label.includes('CART'), false);
+});
+
+test('energy percentage slider maps 0..100 to bands and smooth green-to-red HSL colors', () => {
+  assert.equal(clampEnergyPercent(-10), 0);
+  assert.equal(clampEnergyPercent(120), 100);
+  assert.equal(energyPercentToBand(15), 'low');
+  assert.equal(energyPercentToBand(50), 'medium');
+  assert.equal(energyPercentToBand(85), 'high');
+
+  assert.equal(energyBarColor(100), 'hsl(145, 74%, 41%)');
+  assert.equal(energyBarColor(50), 'hsl(45, 84%, 48%)');
+  assert.equal(energyBarColor(0), 'hsl(0, 84%, 48%)');
+
+  assert.equal(energyBandMeta(20).levelInt, 1);
+  assert.equal(energyBandMeta(55).levelInt, 2);
+  assert.equal(energyBandMeta(90).levelInt, 3);
+
+  const timing = { day_of_week: 2, hour_of_day: 12, is_exam_period: 0 };
+  const highPayload = buildRecommendationPayload({
+    profile: DEFAULT_STUDENT_PROFILE,
+    timing,
+    gapMinutes: 90,
+    sessionBudgetEur: 8,
+    mood: 'study',
+    energy: 88,
+    hasFood: false,
+    avoidCrowds: false,
+  });
+  assert.equal(highPayload.energy_level, 3);
 });
 
 test('conditionsKey tracks V3 profile and timing changes while ignoring notifications', () => {
