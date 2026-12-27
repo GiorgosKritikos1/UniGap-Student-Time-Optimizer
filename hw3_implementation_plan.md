@@ -103,13 +103,13 @@ UniGap/
   - [x] Προσθήκη επιλογέα Πανεπιστημίου, Live ρολογιού + πτυσσόμενης «Προσομοίωσης ώρας» στην Αρχική.
   - [x] Εμπλουτισμός Προφίλ Φοιτητή + εμφάνιση K-Means Persona.
   - [x] Σύνδεση καρτέλας Πλάνα με live προβλέψεις k-NN & CART (και ML εξηγήσεις). *(`git commit`)*
-- [ ] **Βήμα 6 — Διαδραστικός Χάρτης Leaflet & Free-Text Chat:**
-  - [ ] Αντικατάσταση SVG χάρτη με **Leaflet + OpenStreetMap** (markers, διαδρομή, πραγματικά Google Maps links).
-  - [ ] Αναβάθμιση `ChatbotDemo.jsx` σε free-text Chat συνδεδεμένο με `POST /api/chat`. *(`git commit`)*
-- [ ] **Βήμα 7 — Πλήρες Testing, Διορθώσεις & Τελικό `README.md` (Steps 4–5 του HW3):**
-  - [ ] Εκτέλεση `pytest`, `vitest`, `npm run build` και χειροκίνητος έλεγχος σε mobile/desktop & light/dark mode.
-  - [ ] Ενημέρωση `README.md` (οδηγίες εκτέλεσης backend + frontend, τεκμηρίωση datasets/μοντέλων/μετρικών, *Known Issues & Fixes Attempted*).
-  - [ ] Merge στο `main` και τελικό `git push`.
+- [x] **Βήμα 6 — Διαδραστικός Χάρτης Leaflet & Free-Text Chat:**
+  - [x] Αντικατάσταση SVG χάρτη με **Leaflet + OpenStreetMap** (markers, διαδρομή, πραγματικά Google Maps links).
+  - [x] Αναβάθμιση `ChatbotDemo.jsx` σε free-text Chat συνδεδεμένο με `POST /api/chat`. *(`git commit`)*
+- [x] **Βήμα 7 — Πλήρες Testing, Διορθώσεις & Τελικό `README.md` (Steps 4–5 του HW3):**
+  - [x] Εκτέλεση `pytest`, `vitest`, `npm run build` και Playwright E2E, καθώς και χειροκίνητος έλεγχος σε mobile/desktop & light/dark mode.
+  - [x] Ενημέρωση `README.md` (οδηγίες εκτέλεσης backend + frontend, τεκμηρίωση datasets/μοντέλων/μετρικών, *Known Issues & Fixes Attempted*).
+  - [x] Merge στο `main` και τελικό `git push`.
 
 ---
 
@@ -123,8 +123,8 @@ UniGap/
 | **3. Εκπαίδευση & Αξιολόγηση ML (HW3 Step 2)** | ✅ Ολοκληρώθηκε | `6f3be56` | `ml/train.py` & `ml/evaluate.py` → αποθηκεύτηκαν τα `crowd_cart.joblib`, `recommender_knn.joblib`, `persona_kmeans.joblib` & `metrics.json` στο `ml/artifacts/`.<br>• **CART:** `depth=10`, `244` φύλλα, Gini `0.6523 → 0.1945` (test `0.1760`), Crowd Acc **79.50%** (`F1=0.7989`), Wait **MAE = 1.09′** (`R²=0.8515`).<br>• **k-NN:** **K = 13**, **ROC-AUC = 0.9581**, Acc **89.52%**, **Top-1 Hit Rate = 97.92%**, `P@3 = 98.61%`, `NDCG@3 = 0.9847` (σε 96 unseen φοιτητές).<br>• **K-Means:** **K = 5** personas, **Silhouette = 0.5424**, `SSE = 593.6` (`98.8%` σαφείς / `1.2%` οριακοί). |
 | **4. FastAPI Backend & Chat Parser** | ✅ Ολοκληρώθηκε | `53da21c`, `241404c`, `8dc5743` | 6 endpoints στο `/api` για `health`, `places`, `predict-crowd`, `recommend`, `persona` και `chat`. Το chat κατανοεί ελληνικά και Greeklish με τοπικούς κανόνες και χρησιμοποιεί την ίδια κατάταξη CART και k-NN με το `/api/recommend`. Το `/api/persona` επιστρέφει την ομάδα K-Means και ένδειξη οριακής ανάθεσης.<br>Από τη ρίζα του repo με Python 3.12 σε εικονικό περιβάλλον, εκτελούμε `python -m pip install -r backend/requirements.txt` και `python -m uvicorn backend.main:app --reload`. Δοκιμή στο [Swagger UI](http://127.0.0.1:8000/docs). Με `python -m pytest -q backend/tests` πέρασαν **58 έλεγχοι** για datasets, ML, API και chat. |
 | **5. Σύνδεση Frontend με Backend (HW3 Step 3)** | ✅ Ολοκληρώθηκε | `eee1872`, `6a163db`, `5a8ea50` | Vite proxy (`/api` → `127.0.0.1:8000`) & `src/api.js`, φιλικό μήνυμα offline με κουμπί επανασύνδεσης, επιλογέας 4 σχολών, άμεσα ορατά σενάρια ώρας (*Τώρα*, *Μεσημέρι 12:30*, *Απόγευμα 16:30*, *Εξεταστική*) + επιλογή άλλης μέρας/ώρας, δυναμική μπάρα ενέργειας (`0–100%`, πράσινο → κόκκινο), διαδραστικό εβδομαδιαίο πρόγραμμα μαθημάτων με κάρτες, αυτόματο υπολογισμό κενών & εισαγωγή/εξαγωγή `.ics`/`.csv`, πλήρες Προφίλ 13 χαρακτηριστικών + κάρτα τύπου φοιτητή (K-Means) και ανθρώπινες εξηγήσεις στα Πλάνα χωρίς έκθεση τεχνικής ορολογίας ML στο UI. |
-| **6. Χάρτης Leaflet & Free-Text Chat** | ⏳ Εκκρεμεί | — | Χάρτης Leaflet + OSM με διαδρομή/Google Maps links & ελεύθερο ελληνικό/greeklish chat. |
-| **7. Testing, Fixes & `README.md` (HW3 Steps 4–5)** | ⏳ Εκκρεμεί | — | Πλήρες test suite (`pytest`, `vitest`, `npm run build`), τεκμηρίωση στο `README.md` & τελικό merge/push. |
+| **6. Χάρτης Leaflet & Free-Text Chat** | ✅ Ολοκληρώθηκε | [Ιστορικό](https://github.com/GiorgosKritikos1/UniGap-Student-Time-Optimizer/commits/hw3-ml/) | Leaflet, OpenStreetMap, τοπικό υπόβαθρο και Google Maps. Ελεύθερη πληκτρολόγηση στα ελληνικά και σε Greeklish με άνοιγμα της ακριβούς πρότασης του API. |
+| **7. Testing, Fixes & `README.md` (HW3 Steps 4–5)** | ✅ Ολοκληρώθηκε | [Ιστορικό](https://github.com/GiorgosKritikos1/UniGap-Student-Time-Optimizer/commits/hw3-ml/) | 58 pytest, 42 Vitest, 12 E2E σε Chromium, production build και οπτικός έλεγχος mobile/desktop σε light/dark. [Οδηγίες και περιορισμοί](README.md). |
 
 ### Σημειώσεις Τεχνικών Λεπτομερειών & Παραδοχών (για τελικό `README.md`)
 * **Δεδομένα Χώρων & Συνωστισμού:** Τα σημεία αντλούνται από το OpenStreetMap (ODbL 1.0) μέσω Overpass API χωρίς επί πληρωμή API keys. Επειδή δεν διατίθεται ελεύθερο live API συνωστισμού (τύπου Google Popular Times), ο συνωστισμός (`crowd_level`) και η αναμονή (`wait_minutes`) προβλέπονται από το **CART Decision Tree** πάνω σε συνθετικές παρατηρήσεις.
