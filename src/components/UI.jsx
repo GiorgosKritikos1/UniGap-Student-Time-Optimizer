@@ -28,7 +28,11 @@ export function ThemeButton({ dark, onToggle }) {
   );
 }
 
-export function AppHeader({ title, subtitle, dark, onToggle, back, onBack, assistant }) {
+export function AppHeader({ title, subtitle, dark, onToggle, back, onBack, assistant, backendOnline = true }) {
+  const badgeClasses = backendOnline
+    ? 'border-[#d5eee0] bg-[#e8f8ed] text-[#137653] dark:border-[#295840] dark:bg-[#1f4432] dark:text-[#9bdfb7]'
+    : 'border-[#f3d1c8] bg-[#fdebe6] text-[#9b3b22] dark:border-[#6e3a2e] dark:bg-[#45261f] dark:text-[#ffbdb0]';
+
   return (
     <header className="sticky top-0 z-30 border-b border-[#edf0eb]/80 bg-[#f9fbf8]/95 px-5 pb-3 pt-4 backdrop-blur-xl dark:border-[#273a32] dark:bg-[#101e19]/95">
       <div className="flex items-center justify-between gap-3">
@@ -42,7 +46,9 @@ export function AppHeader({ title, subtitle, dark, onToggle, back, onBack, assis
           ) : <Brand small />}
         </div>
         <div className="flex items-center gap-2">
-          <span className="rounded-full border border-[#d5eee0] bg-[#e8f8ed] px-2.5 py-1 text-[10px] font-extrabold tracking-wide text-[#137653] dark:border-[#295840] dark:bg-[#1f4432] dark:text-[#9bdfb7]">Δοκιμή</span>
+          <span className={`rounded-full border px-2.5 py-1 text-[10px] font-extrabold tracking-wide ${badgeClasses}`}>
+            {backendOnline ? 'ML Live' : 'Offline API'}
+          </span>
           {assistant}<ThemeButton dark={dark} onToggle={onToggle} />
         </div>
       </div>

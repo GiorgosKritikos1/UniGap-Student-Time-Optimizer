@@ -1,9 +1,25 @@
 import React from 'react';
-import { places, crowdLabels } from '../mockData.js';
-export function CrowdBadge({ placeId }) {
-  const place = places.find(p => p.id === placeId);
-  return place ? <span className={`crowd-badge crowd-${place.crowd}`}>{crowdLabels[place.crowd]}</span> : null;
+import { places as mockPlaces, crowdLabels } from '../mockData.js';
+
+export function CrowdBadge({ level, waitMinutes, place, placeId, showWait = false }) {
+  const resolvedPlace = place ?? (placeId ? mockPlaces.find(p => p.id === placeId) : null);
+  const crowd = level ?? resolvedPlace?.crowd;
+  const wait = waitMinutes ?? resolvedPlace?.waitMinutes ?? 0;
+  if (!crowd) return null;
+  return (
+    <span className={`crowd-badge crowd-${crowd}`}>
+      {crowdLabels[crowd] ?? crowd}
+      {showWait && wait > 0 ? ` · +${wait}′ αναμονή` : ''}
+    </span>
+  );
 }
-export function CrowdDetails({ placeId }) {
-  return <p className="muted mt-2">Ενδεικτικός συνωστισμός: <CrowdBadge placeId={placeId}/> · Σταθερό σενάριο παρουσίασης, χωρίς ζωντανή μέτρηση.</p>;
+
+export function CrowdDetails({ place, placeId }) {
+  const wait = place?.waitMinutes ?? 0;
+  return (
+    <p className="muted mt-2">
+      Πρόβλεψη συνωστισμού (CART): <CrowdBadge place={place} placeId={placeId} />{' '}
+      · Εκτιμώμενη αναμονή: <strong>{wait}′</strong>
+    </p>
+  );
 }
