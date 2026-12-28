@@ -1,12 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  AlertCircle,
   CalendarDays,
   Check,
   Download,
   Eye,
   EyeOff,
+  MapPin,
   Pencil,
   Plus,
+  RefreshCw,
   RotateCcw,
   Sparkles,
   Trash2,
@@ -15,6 +18,7 @@ import {
 } from 'lucide-react';
 import { DAY_NAMES_EL } from '../api.js';
 import { timeLabel } from '../mockData.js';
+import { getPlanStopNames } from './PlanCard.jsx';
 import {
   DAY_SHORT_EL,
   buildDayTimeline,
@@ -42,12 +46,16 @@ function triggerDownload(filename, content, mimeType) {
 export default function ScheduleEditor({
   campus,
   courses = [],
+  gapPlans = {},
+  selectedGapId = null,
+  focusRequest = null,
   onCoursesChange,
   onResetSchedule,
   timing,
-  gapMinutes,
   onSelectGap,
-  onOpenPlans,
+  onChooseGapPlan,
+  onMapPlan,
+  onRemoveGapPlan,
   onToast,
 }) {
   const [selectedDay, setSelectedDay] = useState(timing.day_of_week);
@@ -68,11 +76,28 @@ export default function ScheduleEditor({
     setFormError('');
   }, [timing.day_of_week, campus.id]);
 
+  // Όταν ο χρήστης πατάει ένα πλάνο από τη μικρή εβδομαδιαία λίστα στην κορυφή, μεταβαίνουμε στην ημέρα & κάρτα του
+  useEffect(() => {
+    if (!focusRequest) return;
+    setSelectedDay(focusRequest.day);
+    setEditingId(null);
+    requestAnimationFrame(() => {
+      document.getElementById(`schedule-gap-${focusRequest.gapId}`)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+      });
+    });
+  }, [focusRequest]);
+
   const timeline = buildDayTimeline(courses, selectedDay);
 
   const countByDay = DAY_SHORT_EL.map(
     (_, idx) => courses.filter(c => c.day === idx && !c.skipped).length,
   );
+  const plannedByDay = DAY_SHORT_EL.map((_, idx) => {
+    const dayGaps = buildDayTimeline(courses, idx).gaps;
+    return dayGaps.filter(g => Boolean(gapPlans[g.id])).length;
+  });
 
   const openAddForm = () => {
     const lastEnd = timeline.activeCourses.at(-1)?.endMin ?? 540;
@@ -304,7 +329,10 @@ export default function ScheduleEditor({
               }}
             >
               <span>{shortLabel}</span>
-              <small>{countByDay[idx]}</small>
+              <small>
+                {countByDay[idx]}
+                {plannedByDay[idx] > 0 ? ' · ✓' : ''}
+              </small>
             </button>
           ))}
         </div>
@@ -483,13 +511,91 @@ export default function ScheduleEditor({
             }
 
             if (item.type === 'gap') {
-              const isSelectedGap =
-                timing.day_of_week === item.day &&
-                Math.abs(timing.startMinute - item.startMin) <= 30 &&
-                gapMinutes === item.recommendedGapMin;
+              const isSelectedGap = selectedGapId === item.id;
+              const assignedPlan = gapPlans[item.id] ?? null;
+
+              if (assignedPlan) {
+                const planDuration = Number(assignedPlan.duration ?? assignedPlan.plan_duration_min ?? 0);
+                const fitsInGap = planDuration <= item.durationMin;
+                const returnMin = item.startMin + planDuration;
+                const bufferMin = item.durationMin - planDuration;
+                const stopNames = getPlanStopNames(assignedPlan).join(' → ');
+
+                return (
+                  <div
+                    key={item.id}
+                    id={`schedule-gap-${item.id}`}
+                    className={`schedule-card schedule-filled-gap-card ${isSelectedGap ? 'active-gap' : ''} ${!fitsInGap ? 'over-gap' : ''}`}
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="schedule-time-badge gap-badge">
+                            {timeLabel(item.startMin)}–{timeLabel(item.endMin)}
+                          </span>
+                          <span className="text-[10px] font-extrabold text-[#0a7a58] dark:text-[#8fe6b5]">
+                            ✓ Πλάνο στο κενό ({item.durationMin}′)
+                          </span>
+                        </div>
+
+                        <h4 className="mt-1.5 flex items-center gap-1.5 text-[13px] font-black text-[#143728] dark:text-[#ecfff2]">
+                          <span aria-hidden="true">{assignedPlan.icon || '✨'}</span>
+                          <span>{assignedPlan.title}</span>
+                        </h4>
+
+                        <p className="mt-0.5 text-[11px] text-[#285741] dark:text-[#c7ebd5]">
+                          {stopNames} · {assignedPlan.price === 0 ? 'Δωρεάν' : `~${assignedPlan.price}€`} ·{' '}
+                          <strong>{planDuration}′ / {item.durationMin}′</strong>
+                        </p>
+
+                        {fitsInGap ? (
+                          <p className="mt-0.5 text-[10px] font-bold text-[#0e7a57] dark:text-[#96e8b8]">
+                            Επιστροφή {timeLabel(returnMin)} ({bufferMin}′ πριν το «{item.nextTitle}»)
+                          </p>
+                        ) : (
+                          <p className="mt-1 flex items-center gap-1 text-[11px] font-bold text-[#9a411e] dark:text-[#ffc3ad]">
+                            <AlertCircle size={13} className="shrink-0" />
+                            <span>
+                              Το πλάνο ({planDuration}′) ξεπερνά πλέον το νέο κενό ({item.durationMin}′) — άλλαξε πλάνο.
+                            </span>
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        className="chip min-h-[32px] px-2.5 py-1 text-[11px]"
+                        onClick={() => onMapPlan?.(assignedPlan)}
+                      >
+                        <MapPin size={12} /> Χάρτης
+                      </button>
+                      <button
+                        type="button"
+                        className="chip min-h-[32px] px-2.5 py-1 text-[11px]"
+                        onClick={() => onChooseGapPlan?.(item)}
+                      >
+                        <RefreshCw size={12} /> Αλλαγή πλάνου
+                      </button>
+                      <button
+                        type="button"
+                        className="schedule-subtle-btn ml-auto"
+                        onClick={() => onRemoveGapPlan?.(item.id)}
+                      >
+                        <Trash2 size={12} /> Αφαίρεση
+                      </button>
+                    </div>
+                  </div>
+                );
+              }
 
               return (
-                <div key={item.id} className={`schedule-card schedule-gap-card ${isSelectedGap ? 'active-gap' : ''}`}>
+                <div
+                  key={item.id}
+                  id={`schedule-gap-${item.id}`}
+                  className={`schedule-card schedule-gap-card ${isSelectedGap ? 'active-gap' : ''}`}
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -509,21 +615,20 @@ export default function ScheduleEditor({
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
-                        className={isSelectedGap ? 'chip min-h-[34px] py-1 text-[11px]' : 'primary min-h-[34px] py-1 text-[11px]'}
+                        className="chip min-h-[33px] px-2.5 py-1 text-[11px]"
+                        aria-pressed={isSelectedGap}
                         onClick={() => onSelectGap(item)}
                       >
-                        <Sparkles size={13} />
-                        {isSelectedGap ? 'Επιλεγμένο κενό' : `Χρήση κενού (${item.recommendedGapMin}′)`}
+                        {isSelectedGap ? '✓ Επιλεγμένο κενό' : 'Επιλογή κενού'}
                       </button>
-                      {isSelectedGap && (
-                        <button
-                          type="button"
-                          className="primary min-h-[34px] py-1 text-[11px]"
-                          onClick={onOpenPlans}
-                        >
-                          Δες πλάνα →
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        className="primary min-h-[33px] px-2.5 py-1 text-[11px]"
+                        onClick={() => onChooseGapPlan?.(item)}
+                      >
+                        <Sparkles size={13} />
+                        Διάλεξε πλάνο ({item.recommendedGapMin}′) →
+                      </button>
                     </div>
                   </div>
                 </div>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { DAY_NAMES_EL, UNIVERSITIES } from '../api.js';
+import { timeLabel } from '../mockData.js';
 import PlanCard from '../components/PlanCard.jsx';
 import PlanControls from '../components/PlanControls.jsx';
 import { EmptyState, Toggle } from '../components/UI.jsx';
@@ -7,6 +8,9 @@ import { EmptyState, Toggle } from '../components/UI.jsx';
 export default function Recommendations({
   recommendations,
   acceptedPlan,
+  selectedGap = null,
+  selectedGapCurrentPlan = null,
+  onDetachGap,
   skippedIds,
   onReset,
   controls,
@@ -21,9 +25,10 @@ export default function Recommendations({
   onRetryBackend,
   ...actions
 }) {
-  const ordered = acceptedPlan
-    ? [acceptedPlan, ...recommendations.filter(p => p.id !== acceptedPlan.id)]
-    : recommendations;
+  const ordered =
+    !selectedGap && acceptedPlan
+      ? [acceptedPlan, ...recommendations.filter(p => p.id !== acceptedPlan.id)]
+      : recommendations;
 
   const campus = UNIVERSITIES.find(u => u.id === university) ?? UNIVERSITIES[0];
   const displayClock = `${String(timing.displayHour).padStart(2, '0')}:${String(timing.displayMinute).padStart(2, '0')}`;
@@ -37,6 +42,23 @@ export default function Recommendations({
         </span>
         <span>Ταξινόμηση: Καλύτερο ταίριασμα</span>
       </div>
+
+      {selectedGap && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#8bd4ae] bg-[#e8f8ee] px-3.5 py-2 text-[11px] font-bold text-[#14533b] dark:border-[#3f7d5d] dark:bg-[#1b3d2d] dark:text-[#c8f0d8]">
+          <span>
+            📅 {selectedGapCurrentPlan ? 'Αλλαγή πλάνου για κενό:' : 'Επιλέγεις πλάνο για κενό προγράμματος:'}{' '}
+            <strong>
+              {DAY_NAMES_EL[selectedGap.day]} {timeLabel(selectedGap.startMin)}–{timeLabel(selectedGap.endMin)} ({selectedGap.durationMin}′)
+            </strong>
+            {selectedGapCurrentPlan ? ` · τρέχον: «${selectedGapCurrentPlan.title}»` : ''}
+          </span>
+          {onDetachGap && (
+            <button type="button" className="text-action text-[11px]" onClick={onDetachGap}>
+              Ακύρωση επιλογής κενού
+            </button>
+          )}
+        </div>
+      )}
 
       <PlanControls {...controls} startMinute={timing.startMinute} compact />
 
@@ -76,7 +98,7 @@ export default function Recommendations({
         )}
       </div>
 
-      {acceptedPlan && (
+      {!selectedGap && acceptedPlan && (
         <p className="muted">
           Το ενεργό πλάνο παραμένει καρφιτσωμένο, ακόμη και αν αλλάξεις σχολή, ώρα ή φίλτρα.
         </p>
@@ -92,7 +114,13 @@ export default function Recommendations({
       ) : ordered.length ? (
         <div className="plan-grid">
           {ordered.map((p, i) => (
-            <PlanCard key={p.id} plan={p} rank={i} active={p.id === acceptedPlan?.id} {...actions} />
+            <PlanCard
+              key={p.id}
+              plan={p}
+              rank={i}
+              active={!selectedGap && p.id === acceptedPlan?.id}
+              {...actions}
+            />
           ))}
         </div>
       ) : (

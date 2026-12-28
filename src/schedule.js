@@ -301,6 +301,64 @@ export function buildDayTimeline(allCourses = [], day = 0) {
   };
 }
 
+/** Επιστρέφει όλα τα ενεργά κενά (>=30′) της εβδομάδας χρονολογικά ταξινομημένα. */
+export function listWeeklyGaps(allCourses = []) {
+  const gaps = [];
+  for (let day = 0; day < 7; day += 1) {
+    const timeline = buildDayTimeline(allCourses, day);
+    gaps.push(...timeline.gaps);
+  }
+  return gaps;
+}
+
+/**
+ * Καθαρίζει αποθηκευμένα πλάνα κενών όταν αλλάζουν/διαγράφονται μαθήματα:
+ * κρατά μόνο όσα gapId συνεχίζουν να υπάρχουν ως ενεργά κενά στο πρόγραμμα.
+ */
+export function reconcileWeeklyPlans(allCourses = [], plansByGapId = {}) {
+  if (!plansByGapId || typeof plansByGapId !== 'object') return {};
+  const validGaps = new Map(listWeeklyGaps(allCourses).map(g => [g.id, g]));
+  const next = {};
+  for (const [gapId, plan] of Object.entries(plansByGapId)) {
+    if (plan && validGaps.has(gapId)) {
+      next[gapId] = plan;
+    }
+  }
+  return next;
+}
+
+/**
+ * Συνθέτει τη λίστα των επιλεγμένων πλάνων της εβδομάδας (ταξινομημένη ανά ημέρα & ώρα),
+ * υπολογίζοντας αν κάθε πλάνο εξακολουθεί να χωράει στη διάρκεια του κενού του.
+ */
+export function resolveWeeklyPlanEntries(allCourses = [], plansByGapId = {}) {
+  if (!plansByGapId || typeof plansByGapId !== 'object') return [];
+  const entries = [];
+  for (const gap of listWeeklyGaps(allCourses)) {
+    const plan = plansByGapId[gap.id];
+    if (!plan) continue;
+    const planDuration = Number(plan.duration ?? plan.plan_duration_min ?? 0);
+    const lastWalkLeg = Array.isArray(plan.legs) && plan.legs.length > 0 ? plan.legs.at(-1) : 0;
+    const returnMinute = gap.startMin + planDuration;
+    entries.push({
+      gapId: gap.id,
+      day: gap.day,
+      startMin: gap.startMin,
+      endMin: gap.endMin,
+      gapDurationMin: gap.durationMin,
+      recommendedGapMin: gap.recommendedGapMin,
+      prevTitle: gap.prevTitle,
+      nextTitle: gap.nextTitle,
+      fitsInGap: planDuration <= gap.durationMin,
+      bufferMin: gap.durationMin - planDuration,
+      returnMinute,
+      departureMinute: Math.max(gap.startMin, returnMinute - lastWalkLeg),
+      plan,
+    });
+  }
+  return entries;
+}
+
 // ---------------------------------------------------------------------------
 // Εισαγωγή & Εξαγωγή Προγράμματος (.csv και .ics)
 // ---------------------------------------------------------------------------
