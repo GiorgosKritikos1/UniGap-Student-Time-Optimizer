@@ -47,6 +47,10 @@ def test_saved_metrics_reproduce_on_held_out_data(datasets, models):
         for key in keys:
             assert result[key] == pytest.approx(expected[name][key], abs=0.0001)
 
+    md_path = ROOT / "ml/artifacts/METRICS.md"
+    assert md_path.exists()
+    assert md_path.read_text(encoding="utf-8") == evaluate.render_metrics_markdown(expected)
+
 
 def test_served_scores_include_real_cart_wait_once(client, models):
     request = {

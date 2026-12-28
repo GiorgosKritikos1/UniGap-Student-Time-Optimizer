@@ -397,6 +397,250 @@ def print_evaluation_report(report: dict) -> None:
     print("=" * 78)
 
 
+def _progress_bar(ratio: float, width: int = 12) -> str:
+    clamped = max(0.0, min(1.0, float(ratio)))
+    filled = int(round(clamped * width))
+    return "█" * filled + "░" * (width - filled)
+
+
+def render_metrics_markdown(report: dict) -> str:
+    """Δημιουργεί ευανάγνωστη, οπτικά οργανωμένη αναφορά Markdown (METRICS.md) από το λεξικό μετρικών."""
+    cart = report["cart"]
+    knn = report["knn"]
+    km = report["kmeans"]
+    seed = report.get("seed", SEED)
+
+    clf_params = cart.get("best_params", {}).get("classifier", {})
+    reg_params = cart.get("best_params", {}).get("regressor", {})
+    cv_acc = cart.get("best_params", {}).get("cv_accuracy")
+    cv_mae = cart.get("best_params", {}).get("cv_wait_mae")
+
+    label_names_el = {
+        "low": "Χαμηλός (`low`)",
+        "medium": "Μέτριος (`medium`)",
+        "high": "Υψηλός (`high`)",
+    }
+
+    lines = [
+        "# Αναφορά Αξιολόγησης Μοντέλων Μηχανικής Μάθησης — UniGap (V3)",
+        "",
+        "> **Αυτόματη παραγωγή:** Το αρχείο αυτό ενημερώνεται **αυτόματα** από το [`ml/evaluate.py`](../evaluate.py) κάθε φορά που παράγεται ή ανανεώνεται το [`metrics.json`](metrics.json) (μέσω `python ml/train.py`, `python ml/evaluate.py` ή `python ml/evaluate.py --from-json`).",
+        "",
+        f"**Σταθερά αναπαραγωγιμότητας:** `seed = {seed}` · **Πηγή ακατέργαστων τιμών:** [`ml/artifacts/metrics.json`](metrics.json)",
+        "",
+        "---",
+        "",
+        "## Συνοπτική Επισκόπηση Μοντέλων",
+        "",
+        "| Μοντέλο | Στόχος στην Εφαρμογή | Σύνολο Αξιολόγησης | Κύριες Μετρικές Επίδοσης |",
+        "| --- | --- | --- | --- |",
+        (
+            f"| **1. CART Decision Tree**<br>(`crowd_cart.joblib`) | Πρόβλεψη επιπέδου κίνησης & λεπτών αναμονής ανά χώρο και ώρα | "
+            f"`{cart['test_samples']}` held-out παρατηρήσεις | "
+            f"**Accuracy:** `{cart['crowd_accuracy'] * 100:.2f}%` · **Macro-F1:** `{cart['crowd_macro_f1']:.4f}`<br>"
+            f"**Αναμονή MAE:** `{cart['wait_mae_min']:.2f}′` (`R² = {cart['wait_r2']:.4f}`) |"
+        ),
+        (
+            f"| **2. k-NN Recommender**<br>(`recommender_knn.joblib`) | Εξατομικευμένη βαθμολόγηση (`Match Score %`) & κατάταξη πλάνων | "
+            f"`{knn['test_interactions']}` προτάσεις σε **`{knn['unseen_test_students']}` unseen φοιτητές** | "
+            f"**`K = {knn['best_k']}`** · **ROC-AUC:** `{knn['roc_auc']:.4f}` · **Top-1 Hit:** `{knn['top1_hit_rate'] * 100:.2f}%`<br>"
+            f"**Precision@3:** `{knn['precision_at_3'] * 100:.2f}%` · **NDCG@3:** `{knn['ndcg_at_3']:.4f}` |"
+        ),
+        (
+            f"| **3. K-Means Clustering**<br>(`persona_kmeans.joblib`) | Ανάθεση φοιτητή σε τύπο διαλείμματος (Persona) & έλεγχος οριακότητας | "
+            f"`{km['n_students']}` προφίλ φοιτητών (8 χαρακτηριστικά) | "
+            f"**`K = {km['best_k']}` ομάδες** · **Silhouette:** `{km['silhouette_score']:.4f}` · **SSE:** `{km['inertia_sse']:.2f}`<br>"
+            f"**Σαφείς εντάξεις:** `{km['clear_assignments_pct']:.1f}%` (`{km['uncertain_border_pct']:.1f}%` οριακοί) |"
+        ),
+        "",
+        "---",
+        "",
+        "## 1. CART Decision Tree — Πρόβλεψη Συνωστισμού & Αναμονής",
+        "",
+        "### 1.1 Δομή Δέντρου, Υπερπαράμετροι & Μείωση Gini Impurity",
+        "",
+        "| Παράμετρος / Μετρική | Τιμή | Ερμηνεία |",
+        "| --- | --- | --- |",
+        f"| **Επιλεγμένο Classifier (`crowd_level`)** | `max_depth = {clf_params.get('max_depth', cart['tree_depth'])}`, `min_samples_leaf = {clf_params.get('min_samples_leaf', '-')}` | Βέλτιστο σε 5-fold Stratified CV{f' (`CV Acc = {cv_acc * 100:.2f}%`)' if cv_acc is not None else ''} |",
+        f"| **Επιλεγμένο Regressor (`wait_minutes`)** | `max_depth = {reg_params.get('max_depth', '-')}`, `min_samples_leaf = {reg_params.get('min_samples_leaf', '-')}` | Βέλτιστο σε 5-fold CV{f' (`CV MAE = {cv_mae:.2f}′`)' if cv_mae is not None else ''} |",
+        f"| **Πραγματικό Βάθος / Πλήθος Φύλλων** | `depth = {cart['tree_depth']}` · `{cart['n_leaves']}` φύλλα | Ισορροπία εκφραστικότητας και αποφυγής υπερπροσαρμογής |",
+        f"| **Gini Impurity στη Ρίζα (Root)** | `{cart['root_gini']:.4f}` | Αρχική ανομοιογένεια των 3 επιπέδων κίνησης πριν τους διαχωρισμούς |",
+        f"| **Σταθμισμένο Gini Φύλλων (Train)** | `{cart['train_weighted_leaf_gini']:.4f}` | Μείωση ακαθαρσίας κατά `{(1.0 - cart['train_weighted_leaf_gini'] / max(cart['root_gini'], 1e-9)) * 100:.1f}%` μετά τα splits |",
+        f"| **Σταθμισμένο Gini Φύλλων (Test)** | `{cart['test_weighted_leaf_gini']:.4f}` | Επιβεβαιώνει ότι η καθαρότητα των φύλλων διατηρείται και εκτός εκπαίδευσης |",
+        "",
+        "### 1.2 Μετρικές Ταξινόμησης Κίνησης & Παλινδρόμησης Αναμονής (Test Set)",
+        "",
+        "| Έργο | Μετρική | Τιμή | Οπτική Ένδειξη |",
+        "| --- | --- | --- | --- |",
+        f"| **Ταξινόμηση (`crowd_level`)** | Accuracy | **`{cart['crowd_accuracy'] * 100:.2f}%`** | `{_progress_bar(cart['crowd_accuracy'])}` |",
+        f"| **Ταξινόμηση (`crowd_level`)** | Macro-F1 Score | **`{cart['crowd_macro_f1']:.4f}`** | `{_progress_bar(cart['crowd_macro_f1'])}` |",
+        f"| **Παλινδρόμηση (`wait_minutes`)** | MAE (Μέσο Απόλυτο Σφάλμα) | **`{cart['wait_mae_min']:.2f}` λεπτά** | Απόκλιση ~1 λεπτού σε κλίμακα `0–18′` |",
+        f"| **Παλινδρόμηση (`wait_minutes`)** | RMSE | **`{cart['wait_rmse_min']:.2f}` λεπτά** | Χαμηλή διασπορά ακραίων σφαλμάτων |",
+        f"| **Παλινδρόμηση (`wait_minutes`)** | Συντελεστής Προσδιορισμού $R^2$ | **`{cart['wait_r2']:.4f}`** | `{_progress_bar(cart['wait_r2'])}` |",
+        "",
+        "### 1.3 Πίνακας Σύγχυσης (Confusion Matrix — Test Set)",
+        "",
+    ]
+
+    labels = cart["class_labels"]
+    cm = cart["confusion_matrix"]
+    col_headers = [f"Πρόβλεψη: {label_names_el.get(lbl, lbl)}" for lbl in labels]
+    lines.append("| Πραγματική Κλάση | " + " | ".join(col_headers) + " | Σύνολο | Recall Κλάσης |")
+    lines.append("| --- | " + " | ".join(["---:" for _ in labels]) + " | ---: | ---: |")
+    for r_idx, lbl in enumerate(labels):
+        row = cm[r_idx]
+        row_sum = sum(row)
+        recall = (row[r_idx] / row_sum * 100.0) if row_sum > 0 else 0.0
+        formatted_cells = [
+            f"**{val}**" if c_idx == r_idx else f"{val}"
+            for c_idx, val in enumerate(row)
+        ]
+        lines.append(
+            f"| **{label_names_el.get(lbl, lbl)}** | "
+            + " | ".join(formatted_cells)
+            + f" | `{row_sum}` | `{recall:.1f}%` |"
+        )
+
+    # Ενότητα 2 — k-NN Recommender
+    lines.extend([
+        "",
+        "---",
+        "",
+        f"## 2. k-NN Recommender — Εξατομικευμένη Κατάταξη Πλάνων (`K = {knn['best_k']}`)",
+        "",
+        f"Η αξιολόγηση εκτελείται με διαχωρισμό **ανά φοιτητή (`GroupShuffleSplit`)** σε **`{knn['unseen_test_students']}` φοιτητές που δεν εμφανίστηκαν καθόλου στην εκπαίδευση** (`{knn['test_interactions']}` προτάσεις πλάνων).",
+        "",
+        "### 2.1 Επίδοση σε Unseen Φοιτητές",
+        "",
+        "| Μετρική | Τιμή | Οπτική Κλίμακα | Σημασία στην Εφαρμογή |",
+        "| --- | ---: | --- | --- |",
+        f"| **ROC-AUC** | **`{knn['roc_auc']:.4f}`** | `{_progress_bar(knn['roc_auc'])}` | Ικανότητα διαχωρισμού αποδεκτών έναντι μη αποδεκτών πλάνων |",
+        f"| **Classification Accuracy** | **`{knn['accuracy'] * 100:.2f}%`** | `{_progress_bar(knn['accuracy'])}` | Ορθότητα πρόβλεψης αποδοχής με κατώφλι `50%` |",
+        f"| **F1 Score** | **`{knn['f1_score']:.4f}`** | `{_progress_bar(knn['f1_score'])}` | Αρμονικός μέσος ακρίβειας και ανάκλησης αποδοχών |",
+        f"| **Top-1 Hit Rate (`Precision@1`)** | **`{knn['top1_hit_rate'] * 100:.2f}%`** | `{_progress_bar(knn['top1_hit_rate'])}` | Ποσοστό φοιτητών όπου η **1η πρόταση** έγινε αποδεκτή |",
+        f"| **Precision@3** | **`{knn['precision_at_3'] * 100:.2f}%`** | `{_progress_bar(knn['precision_at_3'])}` | Ποσοστό εύστοχων προτάσεων στην **κορυφαία τριάδα** |",
+        f"| **NDCG@3** | **`{knn['ndcg_at_3']:.4f}`** | `{_progress_bar(knn['ndcg_at_3'])}` | Ποιότητα σειράς κατάταξης στις 3 πρώτες θέσεις |",
+    ])
+
+    k_sweep_knn = knn.get("k_sweep", [])
+    if k_sweep_knn:
+        lines.extend([
+            "",
+            "### 2.2 Αναζήτηση Βέλτιστου $K$ (Validation Split ανά Φοιτητή)",
+            "",
+            "| Υποψήφιο $K$ | Validation ROC-AUC | Validation Accuracy | Validation Top-1 Hit Rate | Επιλογή |",
+            "| ---: | ---: | ---: | ---: | --- |",
+        ])
+        for entry in k_sweep_knn:
+            is_best = int(entry["k"]) == int(knn["best_k"])
+            badge = "**★ Επιλεγμένο**" if is_best else "—"
+            k_label = f"**{entry['k']}**" if is_best else f"{entry['k']}"
+            lines.append(
+                f"| {k_label} | `{entry['val_roc_auc']:.4f}` | `{entry['val_accuracy'] * 100:.2f}%` | "
+                f"`{entry['val_top1_hit_rate'] * 100:.2f}%` | {badge} |"
+            )
+
+        auc_pcts = [round(float(e["val_roc_auc"]) * 100.0, 2) for e in k_sweep_knn]
+        x_labels = [
+            f"\"K={e['k']}*\"" if int(e["k"]) == int(knn["best_k"]) else f"\"K={e['k']}\""
+            for e in k_sweep_knn
+        ]
+        y_min_knn = max(0, int(math.floor(min(auc_pcts) - 2.0)))
+        lines.extend([
+            "",
+            "```mermaid",
+            "xychart-beta",
+            "  title \"Επιλογή K στο k-NN (Validation ROC-AUC %)\"",
+            f"  x-axis [{', '.join(x_labels)}]",
+            f"  y-axis \"ROC-AUC (%)\" {y_min_knn} --> 100",
+            f"  bar [{', '.join(f'{v:.2f}' for v in auc_pcts)}]",
+            f"  line [{', '.join(f'{v:.2f}' for v in auc_pcts)}]",
+            "```",
+        ])
+
+    # Ενότητα 3 — K-Means Clustering
+    lines.extend([
+        "",
+        "---",
+        "",
+        f"## 3. K-Means Clustering — Φοιτητικές Personas (`K = {km['best_k']}`)",
+        "",
+        f"Ομαδοποίηση **`{km['n_students']}` φοιτητών** στις 8 πολυεπίπεδες στήλες συμπεριφοράς μετά από τυποποίηση `StandardScaler` (`n_init = 20`, `seed = {seed}`). Όριο επισήμανσης συνδυαστικού/οριακού προφίλ: **`d₂ / d₁ < {km['border_ratio_threshold']}`**.",
+        "",
+        "### 3.1 Προφίλ & Ποιότητα των 5 Ομάδων (Personas)",
+        "",
+        "| ID | Φοιτητική Persona | Φοιτητές | Μερίδιο | Μέσο Silhouette | Σαφής Ένταξη (`d₂/d₁ ≥ 1.35`) |",
+        "| :---: | --- | ---: | ---: | ---: | ---: |",
+    ])
+    for cl in km.get("clusters", []):
+        lines.append(
+            f"| `{cl['cluster_id']}` | **{cl['name_el']}** | `{cl['size']}` | `{cl['share_pct']:.1f}%` | "
+            f"`{cl['mean_silhouette']:.4f}` | `{cl['clear_share_pct']:.1f}%` |"
+        )
+    lines.append(
+        f"| **Σύνολο** | **Όλες οι ομάδες (`K = {km['best_k']}`)** | **`{km['n_students']}`** | **`100.0%`** | "
+        f"**`{km['silhouette_score']:.4f}`** | **`{km['clear_assignments_pct']:.1f}%`** (`{km['uncertain_border_pct']:.1f}%` οριακοί) |"
+    )
+
+    k_sweep_km = km.get("k_sweep", [])
+    if k_sweep_km:
+        lines.extend([
+            "",
+            "### 3.2 Επιλογή Αριθμού Ομάδων $K$ (Silhouette & SSE / Inertia)",
+            "",
+            "| Αριθμός Ομάδων $K$ | Silhouette Score | SSE (Inertia) | Επιλογή |",
+            "| ---: | ---: | ---: | --- |",
+        ])
+        for entry in k_sweep_km:
+            is_best = int(entry["k"]) == int(km["best_k"])
+            badge = "**★ Επιλεγμένο**" if is_best else "—"
+            k_label = f"**{entry['k']}**" if is_best else f"{entry['k']}"
+            lines.append(
+                f"| {k_label} | `{entry['silhouette']:.4f}` | `{entry['inertia_sse']:.2f}` | {badge} |"
+            )
+
+        sils = [round(float(e["silhouette"]), 4) for e in k_sweep_km]
+        x_km = [
+            f"\"K={e['k']}*\"" if int(e["k"]) == int(km["best_k"]) else f"\"K={e['k']}\""
+            for e in k_sweep_km
+        ]
+        y_min_km = round(max(0.0, min(sils) - 0.06), 2)
+        y_max_km = round(min(1.0, max(sils) + 0.06), 2)
+        lines.extend([
+            "",
+            "```mermaid",
+            "xychart-beta",
+            "  title \"Επιλογή K στο K-Means (Silhouette Score)\"",
+            f"  x-axis [{', '.join(x_km)}]",
+            f"  y-axis \"Silhouette\" {y_min_km} --> {y_max_km}",
+            f"  bar [{', '.join(f'{v:.4f}' for v in sils)}]",
+            f"  line [{', '.join(f'{v:.4f}' for v in sils)}]",
+            "```",
+        ])
+
+    lines.append("")
+    return "\n".join(lines)
+
+
+def write_metrics_artifacts(report: dict, artifacts_dir: Path) -> tuple[Path, Path]:
+    """Αποθηκεύει ταυτόχρονα το metrics.json και το οπτικό METRICS.md ώστε να είναι πάντα συγχρονισμένα."""
+    artifacts_dir.mkdir(parents=True, exist_ok=True)
+    metrics_json_path = artifacts_dir / "metrics.json"
+    metrics_md_path = artifacts_dir / "METRICS.md"
+
+    metrics_json_path.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    metrics_md_path.write_text(
+        render_metrics_markdown(report),
+        encoding="utf-8",
+        newline="\n",
+    )
+    return metrics_json_path, metrics_md_path
+
+
 def run_evaluation(data_dir: Path, artifacts_dir: Path, save_json: bool = True) -> dict:
     students_df = pd.read_csv(data_dir / "students.csv")
     crowd_df = pd.read_csv(data_dir / "crowd_observations.csv")
@@ -414,12 +658,7 @@ def run_evaluation(data_dir: Path, artifacts_dir: Path, save_json: bool = True) 
     }
 
     if save_json:
-        metrics_path = artifacts_dir / "metrics.json"
-        metrics_path.write_text(
-            json.dumps(report, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-            newline="\n",
-        )
+        write_metrics_artifacts(report, artifacts_dir)
     print_evaluation_report(report)
     return report
 
@@ -428,7 +667,22 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Evaluate trained UniGap HW3 ML models")
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR, help="Path to CSV datasets")
     parser.add_argument("--artifacts-dir", type=Path, default=DEFAULT_ARTIFACTS_DIR, help="Path to saved .joblib artifacts")
+    parser.add_argument(
+        "--from-json",
+        action="store_true",
+        help="Regenerate METRICS.md directly from existing metrics.json without re-running model inference",
+    )
     args = parser.parse_args()
+
+    if args.from_json:
+        json_path = args.artifacts_dir / "metrics.json"
+        if not json_path.exists():
+            sys.exit(f"Δεν βρέθηκε το {json_path}. Τρέξτε πρώτα: python ml/evaluate.py")
+        report = json.loads(json_path.read_text(encoding="utf-8"))
+        md_path = args.artifacts_dir / "METRICS.md"
+        md_path.write_text(render_metrics_markdown(report), encoding="utf-8", newline="\n")
+        print(f"Ενημερώθηκε αυτόματα το {md_path} από το {json_path}.")
+        return
 
     required = ("crowd_cart.joblib", "recommender_knn.joblib", "persona_kmeans.joblib")
     missing = [name for name in required if not (args.artifacts_dir / name).exists()]
