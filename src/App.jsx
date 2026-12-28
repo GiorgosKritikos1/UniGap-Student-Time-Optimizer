@@ -16,6 +16,7 @@ import {
   resolveTimingState,
 } from './api.js';
 import {
+  DAY_SHORT_EL,
   DEFAULT_SCHEDULES_BY_UNI,
   listWeeklyGaps,
   normalizeStoredSchedules,
@@ -576,6 +577,7 @@ export default function App() {
       acceptedAt: Date.now(),
       campusName: activeCampus.shortName,
       catalogue: { campus, places: uiPlaces },
+      slotKey: useScheduleSlot ? `gap:${selectedGap.id}` : 'adhoc',
       ...(useScheduleSlot
         ? {
             scheduledGapId: selectedGap.id,
@@ -688,6 +690,32 @@ export default function App() {
   const mapAcceptedPlan = allAcceptedPlans.includes(mapPlan) ? mapPlan : primaryAcceptedPlan;
   const mapCampus = UNIVERSITIES.find(u => u.id === mapPlan?.university) ?? activeCampus;
   const otherCampus = mapCampus.id !== activeCampus.id;
+
+  const savedMapPlanItems = useMemo(() => {
+    const items = [];
+    if (adHocPlan) {
+      items.push({
+        slotKey: adHocPlan.slotKey || 'adhoc',
+        isNow: true,
+        dayLabel: 'Τώρα',
+        metaLabel: `κενό ${adHocPlan.gapMinutes}′${adHocPlan.university !== mapCampus.id ? ` · ${adHocPlan.campusName}` : ''}`,
+        plan: adHocPlan,
+      });
+    }
+    const campusCourses = schedulesByUni[mapCampus.id] ?? DEFAULT_SCHEDULES_BY_UNI[mapCampus.id] ?? [];
+    const campusGapPlans = reconcileWeeklyPlans(campusCourses, weeklyPlansByUni[mapCampus.id] ?? {});
+    const campusEntries = resolveWeeklyPlanEntries(campusCourses, campusGapPlans);
+    for (const entry of campusEntries) {
+      items.push({
+        slotKey: entry.plan.slotKey || `gap:${entry.gapId}`,
+        isNow: false,
+        dayLabel: DAY_SHORT_EL[entry.day],
+        metaLabel: `${timeLabel(entry.startMin)} · κενό ${entry.gapDurationMin}′`,
+        plan: entry.plan,
+      });
+    }
+    return items;
+  }, [adHocPlan, schedulesByUni, weeklyPlansByUni, mapCampus.id]);
 
   const titles = {
     chatPlan: ['Πλάνο από τον Βοηθό', activeCampus.name],
@@ -834,16 +862,18 @@ export default function App() {
           ) : tab === 'map' ? (
             <React.Suspense fallback={<p role="status">Φόρτωση χάρτη…</p>}>
               <MapView
-                key={mapPlan?.id ?? profile.university}
+                key={mapCampus.id}
                 university={mapCampus.id}
                 places={otherCampus ? mapPlan.catalogue.places : uiPlaces}
                 campus={otherCampus ? mapPlan.catalogue.campus : campus}
                 maxWalking={profile.max_walk_min}
                 plan={mapPlan}
                 acceptedPlan={mapAcceptedPlan}
+                savedPlanItems={savedMapPlanItems}
                 recommendations={otherCampus ? [] : recommendations}
                 onAccept={onAccept}
                 onOpenPlan={openChatPlan}
+                onSelectSavedPlan={selectedPlan => setMapPlan(selectedPlan)}
                 onShowActive={() => onMap(primaryAcceptedPlan)}
                 onClear={() => setMapPlan(null)}
               />

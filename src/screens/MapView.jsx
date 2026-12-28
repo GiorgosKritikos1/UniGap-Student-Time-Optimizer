@@ -5,7 +5,8 @@ import 'leaflet/dist/leaflet.css';
 import streetsUrl from '../streets.json?url';
 import { LocateFixed, Navigation } from 'lucide-react';
 import { UNIVERSITIES } from '../api.js';
-import { moods } from '../mockData.js';
+import { moods, timeLabel } from '../mockData.js';
+import { DAY_SHORT_EL } from '../schedule.js';
 import { campusRoute, point } from '../route.js';
 import { CrowdDetails } from '../components/Predictions.jsx';
 
@@ -54,7 +55,7 @@ function MapFrame({ points, selected }) {
   );
 }
 
-function Pin({ place, label, index, active, onSelect }) {
+function Pin({ place, label, index, active, dimmed = false, onSelect }) {
   const marker = useRef(null);
   const campus = !onSelect;
   const icon = useMemo(() => {
@@ -62,9 +63,12 @@ function Pin({ place, label, index, active, onSelect }) {
     text.textContent = campus ? '🎓' : index >= 0 ? String(index + 1) : place.emoji;
     return divIcon({
       html: text, iconSize: [34, 34],
-      className: 'ug-pin' + (campus ? ' university' : index >= 0 ? ' stop' : '') + (active ? ' chosen' : ''),
+      className:
+        'ug-pin' +
+        (campus ? ' university' : index >= 0 ? ' stop' : dimmed ? ' off-route' : '') +
+        (active ? ' chosen' : ''),
     });
-  }, [campus, index, active, place.emoji]);
+  }, [campus, index, active, dimmed, place.emoji]);
   useEffect(() => {
     const element = marker.current.getElement();
     element.setAttribute('aria-label', label);
@@ -88,13 +92,40 @@ function Pin({ place, label, index, active, onSelect }) {
   );
 }
 
-export default function MapView({ university, campus, places, maxWalking, plan, acceptedPlan,
-  recommendations, onAccept, onOpenPlan, onClear, onShowActive }) {
-  const [category, setCategory] = useState(plan ? 'route' : 'all');
-  const [selectedId, setSelectedId] = useState(plan?.stops[0].place_id);
+export default function MapView({
+  university,
+  campus,
+  places,
+  maxWalking,
+  plan,
+  acceptedPlan,
+  savedPlanItems = [],
+  recommendations,
+  onAccept,
+  onOpenPlan,
+  onSelectSavedPlan,
+  onClear,
+  onShowActive,
+}) {
+  // Προεπιλογή πάντα 'all' ώστε να φαίνονται όλα τα κοντινά σημεία γύρω από τη σχολή
+  const [category, setCategory] = useState('all');
+  const [selectedId, setSelectedId] = useState(plan?.stops?.[0]?.place_id ?? places[0]?.id);
   const [tilesFailed, setTilesFailed] = useState(false);
   const activeCampus = UNIVERSITIES.find(u => u.id === university);
   const route = useMemo(() => campusRoute(campus, places, plan), [campus, places, plan]);
+
+  useEffect(() => {
+    if (!plan && category === 'route') {
+      setCategory('all');
+    }
+  }, [plan, category]);
+
+  useEffect(() => {
+    if (plan?.stops?.[0]?.place_id) {
+      setSelectedId(plan.stops[0].place_id);
+    }
+  }, [plan]);
+
   const visible = useMemo(() => places.filter(p =>
     route?.stops.includes(p) || ((category === 'all' || p.category === category) && p.walking <= maxWalking)
   ), [places, category, maxWalking, route]);
@@ -108,6 +139,14 @@ export default function MapView({ university, campus, places, maxWalking, plan, 
   const stop = plan?.stops.find(s => s.place_id === selected?.id);
   const active = Boolean(plan && plan === acceptedPlan);
   const details = useRef(null);
+
+  const isItemSelected = item =>
+    Boolean(
+      plan &&
+        (item.plan === plan ||
+          (item.slotKey && plan.slotKey && item.slotKey === plan.slotKey) ||
+          (plan.scheduledGapId && item.slotKey === `gap:${plan.scheduledGapId}`)),
+    );
 
   return (
     <div className="map-screen space-y-4">
@@ -149,9 +188,20 @@ export default function MapView({ university, campus, places, maxWalking, plan, 
               {route && <Polyline positions={route.points}
                 pathOptions={{ className: 'plan-route', color: '#086948', weight: 5, dashArray: '9 7' }} />}
               <Pin place={campus} label={activeCampus.name}/>
-              {visible.map(p => <Pin key={p.id} place={p} label={'Επιλογή ' + p.name}
-                index={route?.stops.indexOf(p) ?? -1} active={p === selected}
-                onSelect={() => setSelectedId(p.id)} />)}
+              {visible.map(p => {
+                const stopIndex = route?.stops.indexOf(p) ?? -1;
+                return (
+                  <Pin
+                    key={p.id}
+                    place={p}
+                    label={'Επιλογή ' + p.name}
+                    index={stopIndex}
+                    dimmed={Boolean(route && stopIndex < 0)}
+                    active={p === selected}
+                    onSelect={() => setSelectedId(p.id)}
+                  />
+                );
+              })}
             </MapContainer>
           ) : <p className="muted" role="status">Αναμονή για τα σημεία της σχολής…</p>}
           {tilesFailed && <p className="warning mt-2 text-xs" role="status">
@@ -160,7 +210,65 @@ export default function MapView({ university, campus, places, maxWalking, plan, 
           </p>}
           <p className="muted mt-2">🎓 {activeCampus.shortName} · {category === 'route'
             ? 'Επίλεξε αριθμό για λεπτομέρειες στάσης.'
-            : 'Έως ' + maxWalking + '′ με τα πόδια' + (plan ? ' και στάσεις πλάνου' : '')}</p>
+            : 'Έως ' + maxWalking + '′ με τα πόδια' + (plan ? ' (οι στάσεις του επιλεγμένου πλάνου αριθμούνται 1, 2…)' : '')}</p>
+
+          {/* Σύντομη λίστα επιλεγμένων πλάνων του χρήστη ακριβώς κάτω από τον χάρτη */}
+          <div className="surface map-saved-plans mt-3" aria-label="Τα επιλεγμένα πλάνα σου στον χάρτη">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="eyebrow text-[#08795a] dark:text-[#8be0b0]">
+                ΤΑ ΕΠΙΛΕΓΜΕΝΑ ΠΛΑΝΑ ΣΟΥ ({savedPlanItems.length})
+              </span>
+              {savedPlanItems.length > 0 && (
+                <button
+                  type="button"
+                  className="compact-mini-btn subtle"
+                  aria-pressed={!plan}
+                  onClick={onClear}
+                >
+                  Μόνο σημεία
+                </button>
+              )}
+            </div>
+
+            {savedPlanItems.length > 0 ? (
+              <ul className="map-saved-list">
+                {savedPlanItems.map(item => {
+                  const chosen = isItemSelected(item);
+                  return (
+                    <li key={item.slotKey}>
+                      <button
+                        type="button"
+                        className={`map-saved-plan-btn ${chosen ? 'active' : ''}`}
+                        aria-pressed={chosen}
+                        onClick={() => {
+                          if (chosen) {
+                            onClear();
+                          } else {
+                            setCategory('all');
+                            onSelectSavedPlan?.(item.plan);
+                          }
+                        }}
+                      >
+                        <span className={`weekly-day-tag ${item.isNow ? 'now-tag' : ''}`}>
+                          {item.dayLabel}
+                        </span>
+                        <strong className="min-w-0 flex-1 truncate text-left text-[12px]">
+                          {item.plan.title}
+                        </strong>
+                        <span className="shrink-0 text-[11px] font-bold opacity-80">
+                          {item.metaLabel}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="muted mt-1.5 text-[11px]">
+                Δεν έχεις επιλέξει ακόμα πλάνο. Επίλεξε πλάνο από τα Πλάνα ή το Πρόγραμμά σου για να βλέπεις εδώ τη διαδρομή του.
+              </p>
+            )}
+          </div>
         </section>
         {selected && (
           <section ref={details} className="surface place-details" aria-live="polite">

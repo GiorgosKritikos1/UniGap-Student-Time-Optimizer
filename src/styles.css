@@ -433,7 +433,36 @@ textarea { width:100%; min-height:140px; margin-block:14px; padding:10px; backgr
 .campus-map .ug-pin { display:grid; place-items:center; background:#f7fff9; color:#13281d; border:2px solid white; border-radius:50%; font-size:17px; box-shadow:0 2px 7px #12281e55; }
 .campus-map .ug-pin.university { background:#275390; border-radius:10px; }
 .campus-map .ug-pin.stop { background:#08795a; color:white; font-weight:900; }
+.campus-map .ug-pin.off-route { opacity:.76; transition:opacity .15s ease; }
+.campus-map .ug-pin.off-route:hover,
+.campus-map .ug-pin.off-route:focus-visible,
+.campus-map .ug-pin.off-route.chosen { opacity:1; }
 .ug-pin.chosen { outline:3px solid #ee9e18; outline-offset:2px; }
+.map-saved-plans { padding:11px 14px; border-radius:18px; }
+.map-saved-list { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:6px; max-height:148px; overflow-y:auto; }
+.map-saved-plan-btn {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  width:100%;
+  min-height:36px;
+  padding:6px 10px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background:var(--soft);
+  color:var(--ink);
+  transition:background .15s, border-color .15s;
+}
+.map-saved-plan-btn:hover { border-color:var(--green); }
+.map-saved-plan-btn.active {
+  background:#08795a;
+  border-color:#08795a;
+  color:white;
+}
+.map-saved-plan-btn.active .weekly-day-tag {
+  background:#ffffff29;
+  color:white;
+}
 .campus-map .plan-route { filter:drop-shadow(0 1px 1px white); }
 .place-details,.place-button { overflow-wrap:anywhere; }
 @media(min-width:900px) {
