@@ -5,8 +5,11 @@ import {
   buildDayTimeline,
   exportScheduleCsv,
   exportScheduleIcs,
+  listWeeklyGaps,
   parseCsvSchedule,
   parseIcsSchedule,
+  reconcileWeeklyPlans,
+  resolveWeeklyPlanEntries,
   validateCourseInput,
 } from '../src/schedule.js';
 
@@ -145,4 +148,44 @@ test('parseIcsSchedule & exportScheduleIcs support folded lines, RRULE BYDAY, an
   const roundTrip = parseIcsSchedule(exportedIcs);
   assert.equal(roundTrip.ok, true);
   assert.equal(roundTrip.courses.length, DEFAULT_SCHEDULES_BY_UNI.aueb.length);
+});
+
+test('weekly gap plans embed into schedule gaps, prune deleted gaps, and flag shrunk gaps', () => {
+  const courses = [
+    { id: 'c1', day: 0, startMin: 540, endMin: 660, title: 'Μάθημα Α', skipped: false },
+    { id: 'c2', day: 0, startMin: 750, endMin: 870, title: 'Μάθημα Β', skipped: false },
+    { id: 'c3', day: 2, startMin: 600, endMin: 720, title: 'Μάθημα Γ', skipped: false },
+    { id: 'c4', day: 2, startMin: 810, endMin: 930, title: 'Μάθημα Δ', skipped: false },
+  ];
+
+  const gaps = listWeeklyGaps(courses);
+  assert.equal(gaps.length, 2);
+
+  const savedPlans = {
+    [gaps[0].id]: { id: 'p-mon', title: 'Καφές Δευτέρας', duration: 60, legs: [5, 5] },
+    [gaps[1].id]: { id: 'p-wed', title: 'Διάβασμα Τετάρτης', duration: 75, legs: [6, 6] },
+    'gap-nonexistent': { id: 'p-ghost', title: 'Παλιό Κενό', duration: 40 },
+  };
+
+  const cleaned = reconcileWeeklyPlans(courses, savedPlans);
+  assert.equal('gap-nonexistent' in cleaned, false);
+  assert.equal(Object.keys(cleaned).length, 2);
+
+  const entries = resolveWeeklyPlanEntries(courses, cleaned);
+  assert.equal(entries.length, 2);
+  assert.equal(entries[0].fitsInGap, true);
+  assert.equal(entries[0].gapDurationMin, 90);
+  assert.equal(entries[0].bufferMin, 30);
+
+  // Αν το Μάθημα Δ της Τετάρτης μεταφερθεί νωρίτερα (12:45 αντί 13:30), το κενό μικραίνει σε 45′ (< 75′)
+  const shrunkCourses = courses.map(c => (c.id === 'c4' ? { ...c, startMin: 765, endMin: 885 } : c));
+  const shrunkEntries = resolveWeeklyPlanEntries(shrunkCourses, cleaned);
+  assert.equal(shrunkEntries[1].gapDurationMin, 45);
+  assert.equal(shrunkEntries[1].fitsInGap, false);
+
+  // Αν διαγραφεί το Μάθημα Β της Δευτέρας, το κενό της Δευτέρας εξαφανίζεται και το πλάνο του αφαιρείται
+  const withoutMonSecond = courses.filter(c => c.id !== 'c2');
+  const afterDelete = reconcileWeeklyPlans(withoutMonSecond, cleaned);
+  assert.equal(gaps[0].id in afterDelete, false);
+  assert.equal(Object.keys(afterDelete).length, 1);
 });

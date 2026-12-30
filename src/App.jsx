@@ -15,7 +15,14 @@ import {
   normalizeProfile,
   resolveTimingState,
 } from './api.js';
-import { DEFAULT_SCHEDULES_BY_UNI, normalizeStoredSchedules } from './schedule.js';
+import {
+  DAY_SHORT_EL,
+  DEFAULT_SCHEDULES_BY_UNI,
+  listWeeklyGaps,
+  normalizeStoredSchedules,
+  reconcileWeeklyPlans,
+  resolveWeeklyPlanEntries,
+} from './schedule.js';
 import { budgetOptions, timeLabel } from './mockData.js';
 import { sharePlanMessage } from './sharing.js';
 import { sessionStatus, conditionsKey } from './planSession.js';
@@ -58,6 +65,11 @@ export default function App() {
   const [schedulesByUni, setSchedulesByUni] = useState(() =>
     normalizeStoredSchedules(readStorage('unigap-schedules-v3', null)),
   );
+  const [weeklyPlansByUni, setWeeklyPlansByUni] = useState(() => {
+    const raw = readStorage('unigap-weekly-plans-v3', {});
+    return raw && typeof raw === 'object' ? raw : {};
+  });
+  const [selectedGapId, setSelectedGapId] = useState(null);
   const [mood, setMood] = useState('study');
   const [budget, setBudget] = useState(() => budgetIndexForEur(profile.typical_budget_eur));
   const [gapMinutes, setGapMinutes] = useState(90);
@@ -89,10 +101,11 @@ export default function App() {
   }, []);
   const [retryTick, setRetryTick] = useState(0);
 
-  const [acceptedPlan, setAcceptedPlan] = useState(null);
+  const [adHocPlan, setAdHocPlan] = useState(null);
   const [acceptedConditions, setAcceptedConditions] = useState('');
   const [chatPlan, setChatPlan] = useState(null);
   const [mapPlan, setMapPlan] = useState(null);
+  const [scheduleFocus, setScheduleFocus] = useState(null);
   const [toast, setToast] = useState(null);
   const [shareText, setShareText] = useState('');
 
@@ -102,7 +115,29 @@ export default function App() {
   const elapsedMinute = Math.floor(elapsed);
   const remaining = Math.max(0, gapMinutes - elapsedMinute);
 
-  const activeElapsed = acceptedPlan ? Math.max(0, (now - acceptedPlan.acceptedAt) / 60000) : 0;
+  const activeCourses = useMemo(
+    () => schedulesByUni[profile.university] ?? DEFAULT_SCHEDULES_BY_UNI.aueb,
+    [schedulesByUni, profile.university],
+  );
+
+  const activeUniGapPlans = useMemo(
+    () => reconcileWeeklyPlans(activeCourses, weeklyPlansByUni[profile.university] ?? {}),
+    [activeCourses, weeklyPlansByUni, profile.university],
+  );
+
+  const weeklyPlanEntries = useMemo(
+    () => resolveWeeklyPlanEntries(activeCourses, activeUniGapPlans),
+    [activeCourses, activeUniGapPlans],
+  );
+
+  const selectedGap = useMemo(
+    () => (selectedGapId ? listWeeklyGaps(activeCourses).find(g => g.id === selectedGapId) ?? null : null),
+    [activeCourses, selectedGapId],
+  );
+
+  const selectedGapCurrentPlan = selectedGap ? activeUniGapPlans[selectedGap.id] ?? null : null;
+  const primaryAcceptedPlan = adHocPlan ?? weeklyPlanEntries[0]?.plan ?? null;
+  const activeElapsed = adHocPlan ? Math.max(0, (now - adHocPlan.acceptedAt) / 60000) : 0;
   const scrollRef = useRef(null);
   const reminderSent = useRef(null);
   const shareDialog = useRef(null);
@@ -134,6 +169,18 @@ export default function App() {
   }, [schedulesByUni]);
 
   useEffect(() => {
+    try {
+      localStorage.setItem('unigap-weekly-plans-v3', JSON.stringify(weeklyPlansByUni));
+    } catch {}
+  }, [weeklyPlansByUni]);
+
+  useEffect(() => {
+    if (selectedGapId && !selectedGap) {
+      setSelectedGapId(null);
+    }
+  }, [selectedGapId, selectedGap]);
+
+  useEffect(() => {
     if (!toast || toast.reminder) return;
     const timer = setTimeout(() => setToast(null), 6500);
     return () => clearTimeout(timer);
@@ -155,20 +202,20 @@ export default function App() {
   );
 
   useEffect(() => {
-    const status = sessionStatus(acceptedPlan, activeElapsed, acceptedPlan?.gapMinutes, profile.notifications);
+    const status = sessionStatus(adHocPlan, activeElapsed, adHocPlan?.gapMinutes, profile.notifications);
     if (status === 'expired') {
-      setAcceptedPlan(null);
+      setAdHocPlan(null);
       setMapPlan(null);
       setToast({ text: 'Το κενό ολοκληρώθηκε. Καλή συνέχεια στο μάθημα!' });
-    } else if (status === 'reminder' && reminderSent.current !== acceptedPlan.id) {
-      reminderSent.current = acceptedPlan.id;
+    } else if (status === 'reminder' && reminderSent.current !== adHocPlan.id) {
+      reminderSent.current = adHocPlan.id;
       setToast({
-        text: `Ώρα επιστροφής: αναχώρησε στις ${timeLabel(acceptedPlan.departure)} για το ${acceptedPlan.campusName}.`,
+        text: `Ώρα επιστροφής: αναχώρησε στις ${timeLabel(adHocPlan.departure)} για το ${adHocPlan.campusName}.`,
         map: true,
         reminder: true,
       });
     }
-  }, [acceptedPlan, activeElapsed, profile.notifications]);
+  }, [adHocPlan, activeElapsed, profile.notifications]);
 
   // 1. Φόρτωση χώρων OSM + προβλέψεων CART για όλους τους χώρους της επιλεγμένης σχολής
   useEffect(() => {
@@ -364,6 +411,7 @@ export default function App() {
         setRawRecommendations([]);
         setChatPlan(null);
         setMapPlan(null);
+        setSelectedGapId(null);
       }
       setProfile(next);
       setSkippedIds([]);
@@ -381,16 +429,15 @@ export default function App() {
     handleProfileChange({ ...profile, university: uniId });
   };
 
-  const activeCourses = useMemo(
-    () => schedulesByUni[profile.university] ?? DEFAULT_SCHEDULES_BY_UNI.aueb,
-    [schedulesByUni, profile.university],
-  );
-
   const handleCoursesChange = useCallback(
     nextCourses => {
       setSchedulesByUni(prev => ({
         ...prev,
         [profile.university]: nextCourses,
+      }));
+      setWeeklyPlansByUni(prev => ({
+        ...prev,
+        [profile.university]: reconcileWeeklyPlans(nextCourses, prev[profile.university] ?? {}),
       }));
     },
     [profile.university],
@@ -404,12 +451,18 @@ export default function App() {
       ...prev,
       [profile.university]: fresh,
     }));
+    setWeeklyPlansByUni(prev => ({
+      ...prev,
+      [profile.university]: reconcileWeeklyPlans(fresh, prev[profile.university] ?? {}),
+    }));
+    setSelectedGapId(null);
     setToast({ text: 'Το ωρολόγιο πρόγραμμα επανήλθε στις προεπιλογές της σχολής.' });
   }, [profile.university]);
 
-  const handleSelectScheduleGap = gapItem => {
+  const applyScheduleGapContext = (gapItem, openPlans = false) => {
     const clampedHour = Math.min(21, Math.max(8, Math.floor(gapItem.startMin / 60)));
     const minute = gapItem.startMin >= 8 * 60 && gapItem.startMin < 22 * 60 ? gapItem.startMin % 60 : 0;
+    setSelectedGapId(gapItem.id);
     setTimeSim(prev => ({
       ...prev,
       mode: 'custom',
@@ -422,14 +475,37 @@ export default function App() {
     setEpoch(Date.now());
     setNow(Date.now());
     setSkippedIds([]);
+    if (openPlans) {
+      navigate('recommendations');
+    } else {
+      setToast({
+        text: `Επιλέχθηκε το κενό ${timeLabel(gapItem.startMin)}–${timeLabel(gapItem.endMin)} (${gapItem.recommendedGapMin}′).`,
+      });
+    }
+  };
+
+  const handleSelectScheduleGap = gapItem => applyScheduleGapContext(gapItem, false);
+  const handleChooseGapPlan = gapItem => applyScheduleGapContext(gapItem, true);
+
+  const handleRemoveGapPlan = (gapId, reason = 'cancel') => {
+    const removed = activeUniGapPlans[gapId];
+    setWeeklyPlansByUni(prev => {
+      const uniMap = { ...(prev[profile.university] ?? {}) };
+      delete uniMap[gapId];
+      return { ...prev, [profile.university]: uniMap };
+    });
+    if (removed && mapPlan === removed) {
+      setMapPlan(null);
+    }
     setToast({
-      text: `Επιλέχθηκε το κενό ${timeLabel(gapItem.startMin)}–${timeLabel(gapItem.endMin)} (${gapItem.recommendedGapMin}′).`,
+      text: reason === 'complete' ? 'Το πλάνο ολοκληρώθηκε!' : 'Το πλάνο αφαιρέθηκε από το κενό.',
     });
   };
 
   const handleTimePreset = presetId => {
     const found = TIME_PRESETS.find(p => p.id === presetId);
     if (!found) return;
+    setSelectedGapId(null);
     if (presetId === 'live') {
       setTimeSim(prev => ({ ...prev, mode: 'live', is_exam_period: 0 }));
     } else {
@@ -447,6 +523,9 @@ export default function App() {
   };
 
   const handleTimeCustom = (patch, keepLiveMode = false) => {
+    if (patch.day_of_week !== undefined || patch.hour_of_day !== undefined) {
+      setSelectedGapId(null);
+    }
     setTimeSim(prev => ({
       ...prev,
       mode: keepLiveMode ? 'live' : 'custom',
@@ -461,12 +540,13 @@ export default function App() {
   };
 
   const onGap = (value, reset = false) => {
+    setSelectedGapId(null);
     setGapMinutes(value);
     setSkippedIds([]);
     if (reset) {
       setEpoch(Date.now());
       setNow(Date.now());
-      setAcceptedPlan(null);
+      setAdHocPlan(null);
       setMapPlan(null);
     }
   };
@@ -477,7 +557,7 @@ export default function App() {
   };
 
   const onMap = plan => {
-    setMapPlan(plan ?? acceptedPlan);
+    setMapPlan(plan ?? primaryAcceptedPlan);
     navigate('map');
   };
 
@@ -486,19 +566,61 @@ export default function App() {
       setToast({ text: 'Το πλάνο δεν χωράει πια στο διαθέσιμο κενό. Διάλεξε ανανεωμένη πρόταση.' });
       return;
     }
+
+    const useScheduleSlot =
+      Boolean(selectedGap) &&
+      tab !== 'chatPlan' &&
+      (plan.duration ?? plan.plan_duration_min ?? 0) <= selectedGap.durationMin;
+
     const selected = {
-      ...plan, acceptedAt: Date.now(), campusName: activeCampus.shortName,
+      ...plan,
+      acceptedAt: Date.now(),
+      campusName: activeCampus.shortName,
       catalogue: { campus, places: uiPlaces },
+      slotKey: useScheduleSlot ? `gap:${selectedGap.id}` : 'adhoc',
+      ...(useScheduleSlot
+        ? {
+            scheduledGapId: selectedGap.id,
+            scheduledDay: selectedGap.day,
+            gapMinutes: selectedGap.durationMin,
+            startMinute: selectedGap.startMin,
+            returnMinute: selectedGap.startMin + plan.duration,
+          }
+        : {}),
     };
-    setAcceptedPlan(selected);
+
+    if (useScheduleSlot) {
+      const targetGap = selectedGap;
+      const prevInSlot = activeUniGapPlans[targetGap.id];
+      setWeeklyPlansByUni(prev => ({
+        ...prev,
+        [profile.university]: {
+          ...(prev[profile.university] ?? {}),
+          [targetGap.id]: selected,
+        },
+      }));
+      // Μόλις επιλεγεί πλάνο για το κενό, κλείνουμε αμέσως το mode επιλογής κενού
+      setSelectedGapId(null);
+      setMapPlan(selected);
+      setToast({
+        text: `${prevInSlot ? 'Ενημερώθηκε στο κενό ' : 'Προστέθηκε στο κενό '}${timeLabel(targetGap.startMin)}–${timeLabel(targetGap.endMin)}: ${plan.title}`,
+        map: true,
+        scheduleFocus: { day: targetGap.day, gapId: targetGap.id },
+      });
+      return;
+    }
+
+    const hadPrev = Boolean(adHocPlan);
+    setAdHocPlan(selected);
     setAcceptedConditions(key);
     setMapPlan(selected);
     if (tab === 'chatPlan') navigate('recommendations');
     reminderSent.current = null;
     setToast({
-      text: `${acceptedPlan ? 'Το ενεργό πλάνο αντικαταστάθηκε: ' : 'Επιλέχθηκε: '}${plan.title}`,
+      text: `${hadPrev ? 'Το ενεργό πλάνο αντικαταστάθηκε: ' : 'Επιλέχθηκε: '}${plan.title}`,
       map: true,
     });
+
     requestAnimationFrame(() => {
       if (tab === 'recommendations') {
         document.getElementById(`plan-${plan.id}`)?.scrollIntoView({ block: 'start' });
@@ -507,10 +629,14 @@ export default function App() {
     });
   };
 
-  const onFinish = reason => {
-    setAcceptedPlan(null);
-    setMapPlan(null);
+  const onFinishAdHoc = reason => {
+    setAdHocPlan(null);
+    if (mapPlan === adHocPlan) setMapPlan(null);
     setToast({ text: reason === 'complete' ? 'Το πλάνο ολοκληρώθηκε!' : 'Το πλάνο ακυρώθηκε.' });
+  };
+
+  const onFinish = reason => {
+    onFinishAdHoc(reason);
   };
 
   const onShare = async plan => {
@@ -551,8 +677,45 @@ export default function App() {
     },
   };
 
+  const allAcceptedPlans = useMemo(() => {
+    const list = adHocPlan ? [adHocPlan] : [];
+    for (const uniPlans of Object.values(weeklyPlansByUni)) {
+      if (uniPlans && typeof uniPlans === 'object') {
+        list.push(...Object.values(uniPlans).filter(Boolean));
+      }
+    }
+    return list;
+  }, [adHocPlan, weeklyPlansByUni]);
+
+  const mapAcceptedPlan = allAcceptedPlans.includes(mapPlan) ? mapPlan : primaryAcceptedPlan;
   const mapCampus = UNIVERSITIES.find(u => u.id === mapPlan?.university) ?? activeCampus;
   const otherCampus = mapCampus.id !== activeCampus.id;
+
+  const savedMapPlanItems = useMemo(() => {
+    const items = [];
+    if (adHocPlan) {
+      items.push({
+        slotKey: adHocPlan.slotKey || 'adhoc',
+        isNow: true,
+        dayLabel: 'Τώρα',
+        metaLabel: `κενό ${adHocPlan.gapMinutes}′${adHocPlan.university !== mapCampus.id ? ` · ${adHocPlan.campusName}` : ''}`,
+        plan: adHocPlan,
+      });
+    }
+    const campusCourses = schedulesByUni[mapCampus.id] ?? DEFAULT_SCHEDULES_BY_UNI[mapCampus.id] ?? [];
+    const campusGapPlans = reconcileWeeklyPlans(campusCourses, weeklyPlansByUni[mapCampus.id] ?? {});
+    const campusEntries = resolveWeeklyPlanEntries(campusCourses, campusGapPlans);
+    for (const entry of campusEntries) {
+      items.push({
+        slotKey: entry.plan.slotKey || `gap:${entry.gapId}`,
+        isNow: false,
+        dayLabel: DAY_SHORT_EL[entry.day],
+        metaLabel: `${timeLabel(entry.startMin)} · κενό ${entry.gapDurationMin}′`,
+        plan: entry.plan,
+      });
+    }
+    return items;
+  }, [adHocPlan, schedulesByUni, weeklyPlansByUni, mapCampus.id]);
 
   const titles = {
     chatPlan: ['Πλάνο από τον Βοηθό', activeCampus.name],
@@ -601,8 +764,19 @@ export default function App() {
         {toast && (
           <div className="notice" role={toast.reminder ? 'alert' : 'status'}>
             <span>{toast.text}</span>
-            {toast.map && acceptedPlan && (
-              <button onClick={() => onMap(acceptedPlan)}>Δες στον Χάρτη</button>
+            {toast.scheduleFocus && (
+              <button
+                onClick={() => {
+                  setScheduleFocus({ ...toast.scheduleFocus, tick: Date.now() });
+                  navigate('dashboard');
+                  setToast(null);
+                }}
+              >
+                Δες στο Πρόγραμμα
+              </button>
+            )}
+            {toast.map && primaryAcceptedPlan && (
+              <button onClick={() => onMap(mapPlan ?? primaryAcceptedPlan)}>Δες στον Χάρτη</button>
             )}
             <button aria-label="Κλείσιμο ενημέρωσης" onClick={() => setToast(null)}>
               ×
@@ -610,7 +784,7 @@ export default function App() {
           </div>
         )}
 
-        {acceptedPlan && key !== acceptedConditions && (
+        {adHocPlan && key !== acceptedConditions && (
           <div className="changed-banner">
             <span>Οι συνθήκες ή οι προτιμήσεις άλλαξαν.</span>
             <button onClick={() => navigate('recommendations')}>Δες ανανεωμένα πλάνα →</button>
@@ -627,9 +801,13 @@ export default function App() {
               timing={baseTiming}
               onTimePreset={handleTimePreset}
               onTimeCustom={handleTimeCustom}
-              acceptedPlan={acceptedPlan}
+              adHocPlan={adHocPlan}
+              weeklyPlanEntries={weeklyPlanEntries}
+              gapPlans={activeUniGapPlans}
+              selectedGap={selectedGap}
+              externalFocusRequest={scheduleFocus}
+              onDetachGap={() => setSelectedGapId(null)}
               activeElapsed={activeElapsed}
-              elapsed={elapsed}
               reminder={profile.notifications}
               onReminder={value => setProfile(p => ({ ...p, notifications: value }))}
               energyPercent={energyPercent}
@@ -638,6 +816,9 @@ export default function App() {
               onCoursesChange={handleCoursesChange}
               onResetSchedule={handleResetSchedule}
               onSelectGap={handleSelectScheduleGap}
+              onChooseGapPlan={handleChooseGapPlan}
+              onRemoveGapPlan={handleRemoveGapPlan}
+              onFinishAdHoc={onFinishAdHoc}
               onToast={msg => setToast({ text: msg })}
               onGenerate={() => navigate('recommendations')}
               recommendationsCount={recommendations.length}
@@ -650,7 +831,10 @@ export default function App() {
               university={profile.university}
               timing={baseTiming}
               recommendations={recommendations}
-              acceptedPlan={acceptedPlan}
+              acceptedPlan={adHocPlan}
+              selectedGap={selectedGap}
+              selectedGapCurrentPlan={selectedGapCurrentPlan}
+              onDetachGap={() => setSelectedGapId(null)}
               skippedIds={skippedIds}
               onReset={() => setSkippedIds([])}
               avoidCrowds={avoidCrowds}
@@ -678,17 +862,19 @@ export default function App() {
           ) : tab === 'map' ? (
             <React.Suspense fallback={<p role="status">Φόρτωση χάρτη…</p>}>
               <MapView
-                key={mapPlan?.id ?? profile.university}
+                key={mapCampus.id}
                 university={mapCampus.id}
                 places={otherCampus ? mapPlan.catalogue.places : uiPlaces}
                 campus={otherCampus ? mapPlan.catalogue.campus : campus}
                 maxWalking={profile.max_walk_min}
                 plan={mapPlan}
-                acceptedPlan={acceptedPlan}
+                acceptedPlan={mapAcceptedPlan}
+                savedPlanItems={savedMapPlanItems}
                 recommendations={otherCampus ? [] : recommendations}
                 onAccept={onAccept}
                 onOpenPlan={openChatPlan}
-                onShowActive={() => onMap(acceptedPlan)}
+                onSelectSavedPlan={selectedPlan => setMapPlan(selectedPlan)}
+                onShowActive={() => onMap(primaryAcceptedPlan)}
                 onClear={() => setMapPlan(null)}
               />
             </React.Suspense>
@@ -713,7 +899,11 @@ export default function App() {
         <BottomNav
           active={tab === 'chatPlan' ? 'recommendations' : tab}
           onChange={next => {
-            if (next === 'map') setMapPlan(acceptedPlan?.university === profile.university ? acceptedPlan : null);
+            if (next === 'map') {
+              setMapPlan(
+                primaryAcceptedPlan?.university === profile.university ? primaryAcceptedPlan : null,
+              );
+            }
             navigate(next);
           }}
         />

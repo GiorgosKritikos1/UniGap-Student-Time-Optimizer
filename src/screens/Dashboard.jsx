@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { CalendarClock, ChevronDown, ChevronUp, Clock3, GraduationCap, Zap } from 'lucide-react';
+import { CalendarClock, ChevronDown, ChevronUp, Clock3, GraduationCap, MapPin, Share2, Trash2, Zap } from 'lucide-react';
 import { DAY_NAMES_EL, TIME_PRESETS, UNIVERSITIES, energyBandMeta } from '../api.js';
 import { timeLabel } from '../mockData.js';
+import { DAY_SHORT_EL } from '../schedule.js';
 import PlanControls, { GapControls } from '../components/PlanControls.jsx';
-import { PlanActions, getPlanStopNames } from '../components/PlanCard.jsx';
 import ScheduleEditor from '../components/ScheduleEditor.jsx';
 import { Toggle } from '../components/UI.jsx';
 
@@ -21,9 +21,13 @@ export default function Dashboard({
   timing,
   onTimePreset,
   onTimeCustom,
-  acceptedPlan,
+  adHocPlan,
+  weeklyPlanEntries = [],
+  gapPlans = {},
+  selectedGap = null,
+  externalFocusRequest = null,
+  onDetachGap,
   activeElapsed,
-  elapsed,
   reminder,
   onReminder,
   energyPercent = 65,
@@ -32,6 +36,9 @@ export default function Dashboard({
   onCoursesChange,
   onResetSchedule,
   onSelectGap,
+  onChooseGapPlan,
+  onRemoveGapPlan,
+  onFinishAdHoc,
   onToast,
   onGenerate,
   recommendationsCount = 0,
@@ -40,11 +47,22 @@ export default function Dashboard({
 }) {
   const { gapMinutes, onGap } = controls;
   const [customTimeOpen, setCustomTimeOpen] = useState(false);
+  const [focusRequest, setFocusRequest] = useState(null);
   const activeCampus = UNIVERSITIES.find(u => u.id === university) ?? UNIVERSITIES[0];
   const startMinute = timing.startMinute;
   const displayClock = `${String(timing.displayHour).padStart(2, '0')}:${String(timing.displayMinute).padStart(2, '0')}`;
   const energyMeta = energyBandMeta(energyPercent);
   const showCustomControls = customTimeOpen || timing.mode === 'custom';
+  const hasAnySavedPlans = Boolean(adHocPlan) || weeklyPlanEntries.length > 0;
+  const primaryPlan = adHocPlan ?? weeklyPlanEntries[0]?.plan ?? null;
+  const activeFocusRequest =
+    !focusRequest
+      ? externalFocusRequest
+      : !externalFocusRequest
+        ? focusRequest
+        : focusRequest.tick >= externalFocusRequest.tick
+          ? focusRequest
+          : externalFocusRequest;
 
   return (
     <div className="dashboard-v2">
@@ -173,44 +191,155 @@ export default function Dashboard({
         </div>
       </section>
 
-      {acceptedPlan && (
-        <section className="surface selected-plan active-summary">
-          <span className="eyebrow">✓ Ενεργό πλάνο · {acceptedPlan.campusName}</span>
-          <h2>{acceptedPlan.title}</h2>
-          <p>
-            {getPlanStopNames(acceptedPlan).join(' → ')} ·{' '}
-            {acceptedPlan.price === 0 ? 'Δωρεάν' : `~${acceptedPlan.price}€`}
-          </p>
-          <p>Επιστροφή στη σχολή: {timeLabel(acceptedPlan.returnMinute)}</p>
-          <p className="countdown">
-            Απομένουν {Math.max(0, Math.ceil(acceptedPlan.gapMinutes - activeElapsed))}′ έως{' '}
-            {timeLabel((acceptedPlan.startMinute ?? startMinute) + acceptedPlan.gapMinutes)}
-          </p>
-          <p>
-            Επόμενο μάθημα · {acceptedPlan.campusName} ·{' '}
-            {timeLabel((acceptedPlan.startMinute ?? startMinute) + acceptedPlan.gapMinutes)}
-            <br />
-            Αναχώρηση από τον τελευταίο χώρο: {timeLabel(acceptedPlan.departure)}
-          </p>
-          <div className="filter-row">
-            <span>
-              Υπενθύμιση επιστροφής
-              <br />
-              <small>10′ πριν την αναχώρηση · μέσα στην εφαρμογή</small>
+      {hasAnySavedPlans && (
+        <section className="surface selected-plan active-summary compact-weekly-plans" aria-label="Επιλεγμένα πλάνα">
+          <div className="flex items-center justify-between gap-2">
+            <span className="eyebrow text-[#08795a] dark:text-[#8be0b0]">
+              ✓ ΠΛΑΝΑ ΕΒΔΟΜΑΔΑΣ ({weeklyPlanEntries.length + (adHocPlan ? 1 : 0)})
             </span>
-            <Toggle label="Υπενθύμιση επιστροφής" checked={reminder} onChange={onReminder} />
+            {primaryPlan && (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  className="compact-mini-btn"
+                  onClick={() => actions.onMap(primaryPlan)}
+                >
+                  Δες στον Χάρτη
+                </button>
+                <button
+                  type="button"
+                  className="compact-mini-btn subtle"
+                  onClick={() =>
+                    adHocPlan
+                      ? onFinishAdHoc?.('complete')
+                      : onRemoveGapPlan?.(weeklyPlanEntries[0].gapId, 'complete')
+                  }
+                >
+                  Ολοκληρώθηκε
+                </button>
+              </div>
+            )}
           </div>
-          <PlanActions plan={acceptedPlan} active {...actions} />
+
+          <ul className="weekly-plan-list">
+            {adHocPlan && (
+              <li className="weekly-plan-row">
+                <div className="min-w-0 flex-1 truncate">
+                  <span className="weekly-day-tag now-tag">Τώρα</span>{' '}
+                  <strong className="text-[12px]">{adHocPlan.title}</strong>{' '}
+                  <span className="weekly-gap-meta">
+                    · κενό {adHocPlan.gapMinutes}′ ({adHocPlan.campusName} · έως{' '}
+                    {timeLabel((adHocPlan.startMinute ?? startMinute) + adHocPlan.gapMinutes)})
+                  </span>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    className="weekly-remove-btn"
+                    aria-label={`Χάρτης για ${adHocPlan.title}`}
+                    title="Δες στον Χάρτη"
+                    onClick={() => actions.onMap(adHocPlan)}
+                  >
+                    <MapPin size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    className="weekly-remove-btn danger"
+                    aria-label={`Διαγραφή ${adHocPlan.title}`}
+                    title="Διαγραφή πλάνου"
+                    onClick={() => onFinishAdHoc?.('cancel')}
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
+              </li>
+            )}
+
+            {weeklyPlanEntries.map(entry => (
+              <li key={entry.gapId} className="weekly-plan-row">
+                <button
+                  type="button"
+                  className="weekly-jump-btn min-w-0 flex-1 truncate text-left"
+                  onClick={() =>
+                    setFocusRequest({ day: entry.day, gapId: entry.gapId, tick: Date.now() })
+                  }
+                  title={`Μετάβαση στο κενό ${DAY_NAMES_EL[entry.day]} ${timeLabel(entry.startMin)}–${timeLabel(entry.endMin)}`}
+                >
+                  <span className="weekly-day-tag">{DAY_SHORT_EL[entry.day]}</span>{' '}
+                  <strong className="text-[12px]">{entry.plan.title}</strong>{' '}
+                  <span className="weekly-gap-meta">
+                    · κενό {entry.gapDurationMin}′
+                  </span>
+                </button>
+                <div className="flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    className="weekly-remove-btn"
+                    aria-label={`Χάρτης για ${entry.plan.title}`}
+                    title="Δες στον Χάρτη"
+                    onClick={() => actions.onMap(entry.plan)}
+                  >
+                    <MapPin size={13} />
+                  </button>
+                  <button
+                    type="button"
+                    className="weekly-remove-btn danger"
+                    aria-label={`Διαγραφή ${entry.plan.title}`}
+                    title="Διαγραφή πλάνου από το κενό"
+                    onClick={() => onRemoveGapPlan?.(entry.gapId)}
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {adHocPlan && (
+            <details className="compact-plan-details">
+              <summary>Υπενθύμιση επιστροφής & επιλογές</summary>
+              <div className="mt-1.5 space-y-1.5 text-[11px]">
+                <p className="m-0">
+                  Απομένουν {Math.max(0, Math.ceil(adHocPlan.gapMinutes - activeElapsed))}′ · Αναχώρηση:{' '}
+                  <strong>{timeLabel(adHocPlan.departure)}</strong> · Επιστροφή:{' '}
+                  <strong>{timeLabel(adHocPlan.returnMinute)}</strong>
+                </p>
+                <div className="filter-row py-1">
+                  <span>Υπενθύμιση 10′ πριν την αναχώρηση</span>
+                  <Toggle label="Υπενθύμιση επιστροφής" checked={reminder} onChange={onReminder} />
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <button type="button" className="chip min-h-[30px] px-2.5 py-0.5 text-[11px]" onClick={() => actions.onShare(adHocPlan)}>
+                    <Share2 size={12} /> Κοινοποίηση
+                  </button>
+                  <button type="button" className="chip min-h-[30px] px-2.5 py-0.5 text-[11px]" onClick={() => onFinishAdHoc?.('cancel')}>
+                    Ακύρωση πλάνου
+                  </button>
+                </div>
+              </div>
+            </details>
+          )}
         </section>
       )}
 
       <section className="hero-card gap-card">
-        <div>
-          <span className="eyebrow">ΤΟ ΚΕΝΟ ΣΟΥ · {activeCampus.shortName}</span>
-          <p>
-            <strong>{gapMinutes}</strong> λεπτά{' '}
-            <span>{timeLabel(startMinute)}–{timeLabel(startMinute + gapMinutes)}</span>
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <span className="eyebrow">
+              {selectedGap
+                ? `ΕΠΙΛΕΓΜΕΝΟ ΚΕΝΟ ΠΡΟΓΡΑΜΜΑΤΟΣ · ${DAY_NAMES_EL[selectedGap.day].toUpperCase()}`
+                : `ΤΟ ΚΕΝΟ ΣΟΥ · ${activeCampus.shortName}`}
+            </span>
+            <p>
+              <strong>{gapMinutes}</strong> λεπτά{' '}
+              <span>{timeLabel(startMinute)}–{timeLabel(startMinute + gapMinutes)}</span>
+            </p>
+          </div>
+          {selectedGap && (
+            <button type="button" className="text-action text-[11px]" onClick={onDetachGap}>
+              Ελεύθερο κενό (εκτός προγράμματος)
+            </button>
+          )}
         </div>
         <GapControls gapMinutes={gapMinutes} onGap={onGap} />
       </section>
@@ -269,12 +398,16 @@ export default function Dashboard({
       <ScheduleEditor
         campus={activeCampus}
         courses={courses}
+        gapPlans={gapPlans}
+        selectedGapId={selectedGap?.id ?? null}
+        focusRequest={activeFocusRequest}
         onCoursesChange={onCoursesChange}
         onResetSchedule={onResetSchedule}
         timing={timing}
-        gapMinutes={gapMinutes}
         onSelectGap={onSelectGap}
-        onOpenPlans={onGenerate}
+        onChooseGapPlan={onChooseGapPlan}
+        onMapPlan={actions.onMap}
+        onRemoveGapPlan={onRemoveGapPlan}
         onToast={onToast}
       />
 
